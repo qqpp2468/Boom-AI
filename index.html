@@ -1115,6 +1115,19 @@ body::before,body::after { z-index:0!important; }
 @keyframes mascotPop{0%{transform:scale(.92)}55%{transform:scale(1.08)}100%{transform:scale(1)}}
 .boom-mascot.mood-change{animation:mascotPop .35s ease}
 
+
+.mascot-dock { position:fixed;right:25px;top:78px;width:68px;height:76px;z-index:5;pointer-events:none;display:grid;place-items:center; }
+.dock-mascot { width:57px;height:62px;transform:scale(.88);transform-origin:center; }
+.dock-mascot .mascot-shine { width:25px;height:10px;top:9px;left:10px; }
+.dock-mascot .mascot-face { top:27px;left:17px;gap:12px; }
+.dock-mascot .mascot-face .eye { width:4px;height:6px; }
+.dock-mascot .mascot-smile { top:38px;left:25px;width:8px;height:4px; }
+.dock-mascot .mascot-hearts { top:24px;left:8px;width:42px;font-size:8px;letter-spacing:3px; }
+.dock-mascot .mascot-brows { top:19px;left:12px;font-size:8px; }
+@media(max-width:700px) {
+ .mascot-dock { right:10px;top:110px;width:52px;height:58px; }
+ .dock-mascot { transform:scale(.72); }
+}
 </style>
 </head>
 <body>
@@ -1141,6 +1154,12 @@ body::before,body::after { z-index:0!important; }
         <button class="glass-button icon-button" onclick="openVoice()" aria-label="Голосовой режим">🎙</button>
       </div>
     </header>
+    <div class="mascot-dock" aria-label="Виртуальный помощник Boom">
+      <div class="boom-mascot dock-mascot welcome-mascot" data-mood="neutral">
+        <div class="mascot-shine"></div><div class="mascot-face"><span class="eye eye-left"></span><span class="eye eye-right"></span></div>
+        <div class="mascot-smile"></div><div class="mascot-hearts">♥ ♥</div><div class="mascot-brows">⌒　⌒</div>
+      </div>
+    </div>
 
     <section class="welcome-panel" id="welcomePanel">
       <div class="welcome-mascot-wrap"><div class="boom-mascot welcome-mascot"><div class="mascot-shine"></div><div class="mascot-face"><span class="eye eye-left"></span><span class="eye eye-right"></span></div><div class="mascot-smile"></div><div class="mascot-hearts">♥ ♥</div><div class="mascot-brows">⌒　⌒</div><div class="mascot-star">✦</div></div></div>
@@ -1308,12 +1327,12 @@ function renderChatList() {
   });
 }
 function setMascotMood(mood) {
-  const mascot = document.querySelector('.welcome-mascot');
-  if (!mascot) return;
-  mascot.dataset.mood = mood || 'neutral';
-  mascot.classList.remove('mood-change');
-  void mascot.offsetWidth;
-  mascot.classList.add('mood-change');
+  document.querySelectorAll('.welcome-mascot').forEach(mascot => {
+    mascot.dataset.mood = mood || 'neutral';
+    mascot.classList.remove('mood-change');
+    void mascot.offsetWidth;
+    mascot.classList.add('mood-change');
+  });
 }
 function detectMascotMood(text, role) {
   const value = String(text || '').toLowerCase();
