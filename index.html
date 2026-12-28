@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,27 +11,20 @@
 
 :root {
   --bg: #090a10;
-  --panel: #10121c;
   --text: #f5f5fb;
   --muted: #85899c;
-  --purple: #9274ff;
   --line: rgba(255,255,255,.08);
 }
 
 body {
   margin: 0;
-  background:
-    radial-gradient(ellipse at 50% 0%, #27204b 0%, transparent 42%),
-    var(--bg);
+  background: radial-gradient(ellipse at 50% 0%, #27204b 0%, transparent 42%), #090a10;
   color: var(--text);
-  font-family: Inter, sans-serif;
+  font-family: Inter, Arial, sans-serif;
   min-height: 100vh;
 }
 
-.app {
-  display: flex;
-  min-height: 100vh;
-}
+.app { display: flex; min-height: 100vh; }
 
 .sidebar {
   width: 250px;
@@ -48,7 +41,6 @@ body {
   gap: 11px;
   font-size: 19px;
   font-weight: 800;
-  letter-spacing: -.7px;
   margin-bottom: 38px;
 }
 
@@ -140,11 +132,7 @@ body {
   font-size: 12px;
 }
 
-.status {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
+.status { display: flex; align-items: center; gap: 7px; }
 
 .dot {
   width: 7px;
@@ -229,15 +217,14 @@ h1 {
 
 .suggestion strong {
   display: block;
-  font-size: 13px;margin-bottom: 7px;
+  font-size: 13px;
+  margin-bottom: 7px;
 }
 
 .suggestion span {
   font-size: 11px;
   color: var(--muted);
-}
-
-.chat {
+}.chat {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -276,10 +263,7 @@ h1 {
   transition: .2s;
 }
 
-.composer:focus-within {
-  border-color: #8d78ff;
-  box-shadow: 0 0 25px #8a70ff20;
-}
+.composer:focus-within { border-color: #8d78ff; }
 
 .composer input {
   flex: 1;
@@ -336,7 +320,7 @@ h1 {
   .topbar { height: 58px; padding: 0 18px; }
   .mobile-brand { display: block; font-weight: 800; color: white; }
   .content { padding: 35px 17px 18px; }
-  .suggestions { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .suggestions { gap: 9px; }
   .suggestion { padding: 13px; }
   .suggestion strong { font-size: 11px; }
   .suggestion span { font-size: 10px; }
@@ -354,17 +338,17 @@ h1 {
       Demysh AI
     </div>
 
-    <button class="new-chat" onclick="newChat()">＋ &nbsp; New chat</button>
+    <button class="new-chat" onclick="newChat()">＋ &nbsp; Новый чат</button>
 
-    <div class="side-label">WORKSPACE</div>
-    <div class="history active">✧ &nbsp; New conversation</div>
-    <div class="history">◷ &nbsp; Recent chats</div>
+    <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+    <div class="history active">✧ &nbsp; Новый разговор</div>
+    <div class="history">◷ &nbsp; Недавние чаты</div>
 
     <div class="profile">
       <div class="avatar">D</div>
       <div>
         <strong>Demysh</strong>
-        <small>Personal AI assistant</small>
+        <small>Персональный ИИ-помощник</small>
       </div>
     </div>
   </aside>
@@ -372,47 +356,47 @@ h1 {
   <main class="main">
     <header class="topbar">
       <div class="mobile-brand">✦ Demysh AI</div>
-      <div class="status"><span class="dot"></span> Personal assistant</div>
-      <div>Preview version</div>
+      <div class="status"><span class="dot"></span> Персональный помощник</div>
+      <div>Тестовая версия</div>
     </header>
 
     <section class="content">
       <div class="welcome" id="welcome">
         <div class="orb">✦</div>
-        <h1>Meet <span class="gradient">Demysh.</span></h1>
+        <h1>Привет, я <span class="gradient">Demysh.</span></h1>
         <div class="subtitle">
-          Your personal AI, ready to think, create and explore.<br>
-          What would you like to do today?
+          Твой персональный ИИ-помощник.<br>
+          Чем займёмся сегодня?
         </div>
       </div>
 
       <div class="chat" id="chat"></div>
 
       <div class="suggestions" id="suggestions">
-        <button class="suggestion" onclick="suggest('Help me brainstorm some ideas')">
-          <strong>✧ &nbsp; Brainstorm ideas</strong>
-          <span>Explore something new</span>
+        <button class="suggestion" onclick="suggest('Помоги придумать интересную идею')">
+          <strong>✧ &nbsp; Придумать идею</strong>
+          <span>Исследуем что-нибудь новое</span>
         </button>
-        <button class="suggestion" onclick="suggest('Explain something complicated simply')">
-          <strong>◈ &nbsp; Learn something</strong>
-          <span>Make complex things simple</span>
+        <button class="suggestion" onclick="suggest('Объясни мне сложную тему простыми словами')">
+          <strong>◈ &nbsp; Узнать новое</strong>
+          <span>Объясни сложное простыми словами</span>
         </button>
-        <button class="suggestion" onclick="suggest('Help me plan my day')">
-          <strong>◷ &nbsp; Plan my day</strong>
-          <span>Organize your thoughts</span>
-        </button><button class="suggestion" onclick="suggest('Give me something creative to try')">
-          <strong>✦ &nbsp; Get creative</strong>
-          <span>Find a fresh perspective</span>
+        <button class="suggestion" onclick="suggest('Помоги спланировать мой день')">
+          <strong>◷ &nbsp; Планирование</strong>
+          <span>Навести порядок в делах</span>
+        </button>
+        <button class="suggestion" onclick="suggest('Предложи что-нибудь интересное и творческое')">
+          <strong>✦ &nbsp; Вдохновение</strong><span>Найти свежие идеи</span>
         </button>
       </div>
 
       <div class="composer">
-        <button class="icon-btn" id="mic" title="Voice input">⌁</button>
-        <input id="input" placeholder="Message Demysh..." autocomplete="off">
+        <button class="icon-btn" id="mic" title="Голосовой ввод">⌁</button>
+        <input id="input" placeholder="Напиши сообщение..." autocomplete="off">
         <button class="icon-btn send" onclick="sendMessage()">↑</button>
       </div>
 
-      <div class="footer">Demysh AI · Your personal space for ideas</div>
+      <div class="footer">Demysh AI · Твоё пространство для идей</div>
     </section>
   </main>
 </div>
@@ -441,7 +425,7 @@ function sendMessage() {
   input.value = '';
 
   addMessage(
-    'I’m still being connected to my AI brain. Soon, I’ll be able to understand and answer your messages.',
+    'Я пока подключаюсь к своей нейросети. Совсем скоро смогу понимать твои сообщения и отвечать на них!',
     'bot'
   );
 }
@@ -463,7 +447,7 @@ input.addEventListener('keydown', e => {
 });
 
 document.getElementById('mic').addEventListener('click', () => {
-  alert('Voice input will be available in a future update.');
+  alert('Голосовое управление скоро появится!');
 });
 </script>
 
