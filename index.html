@@ -108,7 +108,7 @@ button { font: inherit; cursor: pointer; }
 .profile small { display:block; color:var(--muted); font-size:10px; margin-top:3px; }
 
 /* Main */
-.main { position:relative; z-index:1; flex: 1; min-width: 0; padding: 25px 5.5%; max-width: 1500px; margin: auto; }
+.main { flex: 1; min-width: 0; padding: 25px 5.5%; max-width: 1500px; margin: auto; }
 .topbar {
   display:flex; align-items:center; justify-content:space-between;
   margin-bottom: 48px;
@@ -978,326 +978,12 @@ body { background:var(--bg); }
   .boom-main .chat-hint { font-size:9px; }
 }
 
-
-/* ===== BOOM LIQUID GLASS / APPLE-INSPIRED EXPERIENCE ===== */
-:root { --bg:#081a2b; --text:#f7f8ff; --muted:rgba(238,244,255,.62); --glass:rgba(255,255,255,.12); --line:rgba(255,255,255,.25); --shadow:0 24px 80px rgba(0,0,0,.2); }
-html,body { min-height:100%;background:#07192b;color:#f8faff; }
-body { overflow-x:hidden;background:linear-gradient(130deg,#07192b,#132b48 45%,#102b39); }
-body::before,body::after { content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;filter:blur(42px);opacity:.82; }
-body::before {
- background:
- radial-gradient(ellipse at 18% 24%,rgba(62,202,220,.48),transparent 30%),
- radial-gradient(ellipse at 75% 22%,rgba(137,103,255,.45),transparent 33%),
- radial-gradient(ellipse at 62% 78%,rgba(40,160,190,.5),transparent 32%),
- radial-gradient(ellipse at 12% 82%,rgba(68,111,225,.42),transparent 30%);
- animation:underwaterDrift 19s ease-in-out infinite alternate;
-}
-body::after {
- inset:-45%;opacity:.45;filter:blur(55px);
- background:conic-gradient(from 20deg at 50% 50%,transparent 0deg,rgba(74,203,220,.25) 65deg,transparent 125deg,rgba(151,115,255,.28) 205deg,transparent 285deg);
- animation:underwaterRotate 34s linear infinite;
-}
-@keyframes underwaterDrift { 0%{transform:translate3d(-3%,1%,0) scale(1)}100%{transform:translate3d(4%,-3%,0) scale(1.12)} }
-@keyframes underwaterRotate { to{transform:rotate(360deg)} }
-.boom-app { background:transparent; }
-.boom-sidebar { background:rgba(5,18,33,.28)!important;border-color:rgba(255,255,255,.13)!important;backdrop-filter:blur(34px) saturate(170%)!important;-webkit-backdrop-filter:blur(34px) saturate(170%)!important; }
-.boom-sidebar .brand,.boom-sidebar .profile strong,.chat-list-item,.new-chat-button,.sidebar-tool { color:#f7f8ff!important; }
-.boom-sidebar .profile { border-color:rgba(255,255,255,.15)!important; }
-.boom-sidebar .profile small,.chat-list-title { color:rgba(240,246,255,.52)!important; }
-.new-chat-button,.sidebar-tool,.chat-list-item,.glass-button,.prompt-grid button,.boom-composer,.composer-voice,.send {
- border:1px solid rgba(255,255,255,.2)!important;
- background:rgba(255,255,255,.085)!important;
- color:#f8faff!important;
- backdrop-filter:blur(22px) saturate(165%);
- -webkit-backdrop-filter:blur(22px) saturate(165%);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 8px 26px rgba(0,0,0,.08);
-}
-.new-chat-button:hover,.chat-list-item:hover,.chat-list-item.active,.glass-button:hover,.prompt-grid button:hover { background:rgba(255,255,255,.17)!important; }
-.boom-main { background:transparent; }
-.boom-topbar { border-color:rgba(255,255,255,.13)!important; }
-.top-note,.model-pill,.welcome-panel>p,.prompt-grid button small,.chat-hint { color:rgba(240,246,255,.62)!important; }
-.model-pill { border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.07); }
-.welcome-panel h1 { color:#fff;letter-spacing:-1.7px;font-weight:600; }
-.welcome-kicker { color:rgba(213,218,255,.75)!important;letter-spacing:2.4px; }
-.welcome-mascot-wrap { height:132px;display:grid;place-items:center;margin:0 auto 13px; }
-.welcome-mascot { width:104px;height:112px;border-radius:58% 42% 56% 44% / 66% 64% 36% 34%;position:relative;
- background:
- radial-gradient(ellipse at 31% 19%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.55) 7%,transparent 27%),
- radial-gradient(ellipse at 70% 78%,rgba(40,90,170,.62),transparent 48%),
- linear-gradient(135deg,rgba(175,245,255,.88),rgba(145,131,255,.68) 52%,rgba(65,205,220,.65));
- border:1px solid rgba(255,255,255,.58);
- box-shadow:inset -13px -17px 26px rgba(30,60,130,.32),inset 8px 9px 22px rgba(255,255,255,.62),0 0 44px rgba(120,195,255,.38);
- animation:liquidFloat 5.2s ease-in-out infinite,liquidMorph 9s ease-in-out infinite;
-}
-@keyframes liquidFloat { 0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-13px) rotate(5deg)} }
-@keyframes liquidMorph { 0%,100%{border-radius:58% 42% 56% 44% / 66% 64% 36% 34%}50%{border-radius:43% 57% 45% 55% / 54% 46% 54% 46%} }
-.welcome-mascot .mascot-shine { width:43px;height:17px;top:17px;left:18px;background:rgba(255,255,255,.9);filter:blur(6px); }
-.welcome-mascot .mascot-face { top:49px;left:31px;gap:22px; }
-.welcome-mascot .mascot-face span { width:6px;height:9px;background:rgba(31,59,103,.8); }
-.welcome-mascot .mascot-smile { top:66px;left:46px;width:13px;border-color:rgba(31,59,103,.8); }
-.welcome-mascot .mascot-star { right:-14px;top:0; }
-.prompt-grid button { border-radius:19px;text-align:left; }
-.prompt-grid button b { color:#fff; }
-.conversation { scrollbar-color:rgba(255,255,255,.24) transparent; }
-.message-content { color:#f8faff!important; }
-.message-row.user .message-content { background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px); }
-.message-avatar { background:linear-gradient(145deg,rgba(196,244,255,.95),rgba(139,133,255,.8));color:#17304e;box-shadow:0 0 24px rgba(125,190,255,.25); }
-.boom-composer { border-radius:27px!important;background:rgba(255,255,255,.11)!important; }
-.boom-composer textarea { color:#fff!important; }
-.boom-composer textarea::placeholder { color:rgba(240,246,255,.5)!important; }
-.composer-voice { width:38px;height:38px;flex:0 0 38px;border-radius:50%;font-size:20px; }
-.send { border-radius:50%!important;width:38px;height:38px;flex:0 0 38px;background:rgba(255,255,255,.88)!important;color:#17304e!important;font-size:20px; }
-.send:disabled { opacity:.45; }
-.liquid-card { background:rgba(255,255,255,.13)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important;backdrop-filter:blur(35px) saturate(170%)!important;-webkit-backdrop-filter:blur(35px) saturate(170%)!important;box-shadow:0 30px 100px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.28)!important; }
-.onboarding,.intro-screen { background:rgba(3,14,28,.26)!important;backdrop-filter:blur(25px)!important;-webkit-backdrop-filter:blur(25px)!important; }
-.onboarding-card h2,.intro-card h2 { color:#fff!important;font-weight:600;letter-spacing:-1.1px; }
-.onboarding-description,.intro-description,.onboarding-note,.intro-feature p { color:rgba(241,246,255,.68)!important; }
-.onboarding-label { color:rgba(255,255,255,.88)!important;font-weight:550; }
-.onboarding-input,.onboarding-select { color:#fff!important;background:rgba(255,255,255,.11)!important;border:1px solid rgba(255,255,255,.23)!important;border-radius:15px!important;backdrop-filter:blur(16px); }
-.onboarding-input::placeholder { color:rgba(255,255,255,.48); }
-.onboarding-select option { color:#1b2440; }
-.onboarding-input:focus,.onboarding-select:focus { border-color:rgba(255,255,255,.65)!important;box-shadow:0 0 0 3px rgba(255,255,255,.1)!important; }
-.onboarding-button,.intro-finish,.liquid-button { background:rgba(255,255,255,.19)!important;border:1px solid rgba(255,255,255,.38)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px rgba(0,0,0,.12)!important;backdrop-filter:blur(20px);border-radius:18px!important; }
-.onboarding-button span,.intro-finish span { margin-left:9px; }
-.intro-feature { background:rgba(255,255,255,.085)!important;border:1px solid rgba(255,255,255,.13);border-radius:17px; }
-.intro-feature strong { color:#fff; }
-.onboarding-logo { background:rgba(255,255,255,.17)!important;border:1px solid rgba(255,255,255,.34);box-shadow:0 0 35px rgba(144,210,255,.2)!important;backdrop-filter:blur(20px); }
-.intro-screen.is-exiting::after { width:42px;height:42px;background:radial-gradient(circle at 30% 25%,#fff,rgba(195,245,255,.9) 22%,rgba(135,148,255,.8) 58%,rgba(60,200,220,.3));box-shadow:0 0 35px 20px rgba(178,224,255,.75),0 0 110px 65px rgba(117,145,255,.55),0 0 210px 110px rgba(60,205,220,.28);animation:liquidSuction 1s cubic-bezier(.5,0,.8,.2) forwards; }
-@keyframes liquidSuction { 0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}70%{opacity:.9;transform:translate(-50%,-50%) scale(7,4)}100%{opacity:0;transform:translate(-50%,-50%) scale(28,18)} }
-.voice-screen { background:rgba(2,12,25,.48)!important;backdrop-filter:blur(30px)!important; }
-.voice-card { background:rgba(255,255,255,.13)!important;color:#fff!important;border:1px solid rgba(255,255,255,.26)!important;backdrop-filter:blur(35px)!important; }
-.voice-description,.voice-bottom-note { color:rgba(245,248,255,.65)!important; }
-.voice-control { background:rgba(255,255,255,.15)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;backdrop-filter:blur(20px); }
-.toast { background:rgba(15,27,48,.8)!important;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(20px); }
-@media(max-width:700px) {
- .boom-sidebar { background:rgba(5,18,33,.55)!important; }
- .boom-main { padding-top:56px; }
- .welcome-panel { margin:auto auto 12px; }
- .welcome-mascot-wrap { height:112px; }
- .welcome-mascot { width:88px;height:96px; }
- .prompt-grid button { padding:12px 10px; }
- .boom-composer { padding:8px 9px 8px 13px; }
-}
-@media(prefers-reduced-motion:reduce) {
- body::before,body::after,.welcome-mascot { animation:none!important; }
-}
-
-body::before,body::after { z-index:0!important; }
-.boom-app { position:relative;z-index:1; }
-.onboarding,.intro-screen,.voice-screen,.toast { z-index:9999; }
-
-/* BOOM FOUR-POINT STAR + EXPRESSIVE LIQUID MASCOT */
-.logo,.onboarding-logo,.message-avatar,.mascot-star{display:grid;place-items:center}
-.logo,.onboarding-logo,.message-avatar{color:#fff!important}
-.logo,.onboarding-logo{font-family:Georgia,serif;font-size:31px!important;font-weight:400}
-.message-avatar{font-family:Georgia,serif;font-size:21px!important}
-.brand-star{display:block;line-height:1;font-family:Georgia,serif;font-size:21px;color:#fff;text-shadow:0 0 10px rgba(255,255,255,.55)}
-.mascot-face{position:absolute;display:flex;align-items:center}
-.mascot-face .eye{display:block;width:6px;height:9px;border-radius:50%;background:rgba(31,59,103,.86);transition:all .22s ease}
-.mascot-smile{position:absolute;height:7px;border:2px solid rgba(31,59,103,.8);border-top:0;border-left-color:transparent;border-right-color:transparent;border-radius:0 0 50% 50%;transition:all .22s ease}
-.mascot-hearts,.mascot-brows{position:absolute;opacity:0;pointer-events:none;transition:opacity .2s ease}
-.mascot-hearts{top:43px;left:20px;width:65px;text-align:center;color:#ff6eaa;font-size:12px;letter-spacing:7px;text-shadow:0 0 10px rgba(255,100,170,.8)}
-.mascot-brows{top:34px;left:24px;color:rgba(31,59,103,.75);font-size:12px;white-space:pre}
-.boom-mascot{transition:filter .25s ease,transform .25s ease}
-.boom-mascot[data-mood="thinking"] .eye{height:3px;transform:rotate(-12deg)}
-.boom-mascot[data-mood="thinking"] .mascot-smile{width:8px;left:48px;top:68px;border:0;border-top:2px solid rgba(31,59,103,.75);border-radius:50%}
-.boom-mascot[data-mood="thinking"] .mascot-brows{opacity:1;transform:rotate(-5deg)}
-.boom-mascot[data-mood="happy"] .eye{height:4px;border-radius:100% 100% 0 0;transform:scaleX(1.25)}
-.boom-mascot[data-mood="happy"] .mascot-smile{width:19px;height:10px;left:43px;top:64px;border-width:2px}
-.boom-mascot[data-mood="love"] .mascot-face .eye{opacity:0}
-.boom-mascot[data-mood="love"] .mascot-hearts{opacity:1}
-.boom-mascot[data-mood="love"] .mascot-smile{width:19px;height:10px;left:43px;top:65px}
-.boom-mascot[data-mood="curious"] .eye{width:8px;height:11px}
-.boom-mascot[data-mood="curious"] .mascot-smile{width:7px;height:5px;left:49px;top:67px;border:2px solid rgba(31,59,103,.8);border-radius:50%}
-.boom-mascot[data-mood="sad"] .mascot-smile{width:13px;left:46px;top:70px;border:0;border-top:2px solid rgba(31,59,103,.8);border-radius:50%}
-.boom-mascot[data-mood="thinking"]{filter:saturate(.88) brightness(1.04)}
-.boom-mascot[data-mood="love"]{filter:saturate(1.2) drop-shadow(0 0 12px rgba(255,115,180,.4))}
-@keyframes mascotPop{0%{transform:scale(.92)}55%{transform:scale(1.08)}100%{transform:scale(1)}}
-.boom-mascot.mood-change{animation:mascotPop .35s ease}
-
-
-.mascot-dock { position:fixed;right:25px;top:78px;width:68px;height:76px;z-index:0;pointer-events:none;display:grid;place-items:center; }
-.dock-mascot { width:57px;height:62px;transform:scale(.88);transform-origin:center; }
-.dock-mascot .mascot-shine { width:25px;height:10px;top:9px;left:10px; }
-.dock-mascot .mascot-face { top:27px;left:17px;gap:12px; }
-.dock-mascot .mascot-face .eye { width:4px;height:6px; }
-.dock-mascot .mascot-smile { top:38px;left:25px;width:8px;height:4px; }
-.dock-mascot .mascot-hearts { top:24px;left:8px;width:42px;font-size:8px;letter-spacing:3px; }
-.dock-mascot .mascot-brows { top:19px;left:12px;font-size:8px; }
-@media(max-width:700px) {
- .mascot-dock { right:10px;top:110px;width:52px;height:58px; }
- .dock-mascot { transform:scale(.72); }
-}
-
-/* ===== BOOM TRUE GLASS BUBBLE + PERFORMANCE PASS ===== */
-/* A real spherical bubble: transparent body, optical rim, reflected highlights. */
-.welcome-mascot,
-.boom-mascot {
-  width:112px!important;height:112px!important;
-  min-width:112px;border-radius:50%!important;
-  position:relative;isolation:isolate;overflow:visible;
-  background:
-    radial-gradient(ellipse at 29% 18%,rgba(255,255,255,.98) 0 3%,rgba(255,255,255,.58) 7%,transparent 24%),
-    radial-gradient(ellipse at 72% 82%,rgba(110,210,255,.22),transparent 42%),
-    radial-gradient(circle at 50% 50%,rgba(206,229,255,.10) 0 48%,rgba(255,255,255,.22) 70%,rgba(255,255,255,.58) 85%,rgba(255,255,255,.12) 100%);
-  border:1.5px solid rgba(255,255,255,.86)!important;
-  box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,.32),
-    inset -9px -12px 22px rgba(93,119,190,.18),
-    inset 7px 8px 18px rgba(255,255,255,.52),
-    0 9px 28px rgba(50,85,150,.16),
-    0 0 18px rgba(255,255,255,.28)!important;
-  animation:bubbleBob 5.5s ease-in-out infinite!important;
-  transform:translateZ(0);
-}
-.welcome-mascot::before,.boom-mascot::before {
-  content:"";position:absolute;inset:5px;border-radius:50%;pointer-events:none;
-  background:
-    radial-gradient(ellipse at 27% 13%,rgba(255,255,255,.95) 0 2%,rgba(255,255,255,.42) 5%,transparent 16%),
-    linear-gradient(145deg,rgba(255,255,255,.34),transparent 34% 68%,rgba(175,213,255,.18));
-  border-top:1px solid rgba(255,255,255,.72);
-  z-index:0;
-}
-.welcome-mascot::after,.boom-mascot::after {
-  content:"";position:absolute;inset:-2px;border-radius:50%;pointer-events:none;
-  border:1px solid rgba(255,255,255,.48);
-  box-shadow:inset 0 0 10px rgba(255,255,255,.28);
-  z-index:0;
-}
-.welcome-mascot .mascot-shine,.boom-mascot .mascot-shine {
-  width:34px!important;height:12px!important;top:15px!important;left:19px!important;
-  background:rgba(255,255,255,.92)!important;filter:none!important;
-  opacity:.88;border-radius:50%;transform:rotate(-38deg);
-  box-shadow:0 0 9px rgba(255,255,255,.8);
-}
-.welcome-mascot .mascot-face,.boom-mascot .mascot-face {z-index:2;}
-.welcome-mascot .mascot-smile,.boom-mascot .mascot-smile {z-index:2;}
-.welcome-mascot .mascot-hearts,.boom-mascot .mascot-hearts,
-.welcome-mascot .mascot-brows,.boom-mascot .mascot-brows {z-index:3;}
-.mascot-dock .dock-mascot {width:57px!important;height:57px!important;min-width:57px;}
-@keyframes bubbleBob {0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-5px,0)}}
-
-/* iOS-like glass surfaces: clear edge, layered highlights and restrained blur. */
-.glass-button,.boom-composer,.new-chat-button,.chat-list-item,
-.prompt-grid button,.liquid-card,.voice-card {
-  -webkit-backdrop-filter:blur(12px) saturate(155%)!important;
-  backdrop-filter:blur(12px) saturate(155%)!important;
-  border:1px solid rgba(255,255,255,.42)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 7px 22px rgba(20,35,70,.10);
-}
-.glass-button,.new-chat-button,.prompt-grid button {
-  background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.09))!important;
-}
-.liquid-card {
-  background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.09))!important;
-}
-
-/* Keep the liquid-colour atmosphere, but stop costly full-screen animated filters. */
-body::before,body::after {animation:none!important;filter:none!important;}
-.sidebar,.boom-sidebar,.glass-button,.quick-card,.chat-box,.onboarding,.intro-screen {
-  -webkit-backdrop-filter:blur(10px) saturate(135%)!important;
-  backdrop-filter:blur(10px) saturate(135%)!important;
-}
-* {scroll-behavior:auto!important;}
-@media(max-width:700px) {
-  .welcome-mascot {width:94px!important;height:94px!important;min-width:94px;}
-  .mascot-dock .dock-mascot {width:52px!important;height:52px!important;min-width:52px;}
-  .sidebar,.boom-sidebar {backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;}
-}
-@media(prefers-reduced-motion:reduce) {
-  .welcome-mascot,.boom-mascot {animation:none!important;}
-}
-
-
-/* ===== BOOM GLASS WORLD + FLOATING PURPLE BUBBLE ===== */
-/* Bring back the larger violet bubble, now with a transparent glass shell. */
-.mascot-dock {
-  position:fixed!important;inset:0!important;width:auto!important;height:auto!important;
-  z-index:4!important;display:block!important;pointer-events:none!important;overflow:hidden;
-}
-.mascot-dock .dock-mascot {
-  position:absolute!important;
-  left:calc(50% - 73px)!important;top:17%!important;
-  width:146px!important;height:146px!important;min-width:146px!important;
-  transform:none!important;transform-origin:center;
-  border-radius:50%!important;
-  background:
-    radial-gradient(ellipse at 29% 18%,rgba(255,255,255,.98) 0 3%,rgba(255,255,255,.58) 7%,transparent 24%),
-    radial-gradient(ellipse at 72% 82%,rgba(111,91,224,.78),transparent 49%),
-    radial-gradient(circle at 50% 50%,rgba(172,151,255,.34) 0 40%,rgba(111,91,224,.28) 67%,rgba(255,255,255,.62) 86%,rgba(255,255,255,.13) 100%)!important;
-  border:1.5px solid rgba(255,255,255,.88)!important;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),
-    inset -15px -18px 30px rgba(72,52,170,.34),
-    inset 9px 10px 24px rgba(255,255,255,.62),
-    0 18px 48px rgba(67,49,160,.28),0 0 26px rgba(255,255,255,.32)!important;
-  animation:bubbleTravel 26s ease-in-out infinite alternate!important;
-  will-change:transform;
-}
-.mascot-dock .dock-mascot::before {
-  content:"";position:absolute;inset:6px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(ellipse at 27% 13%,rgba(255,255,255,.98) 0 2%,rgba(255,255,255,.45) 5%,transparent 17%),
-  linear-gradient(145deg,rgba(255,255,255,.36),transparent 36% 67%,rgba(190,177,255,.2));
-  border-top:1px solid rgba(255,255,255,.78);
-}
-.mascot-dock .dock-mascot::after {
-  content:"";position:absolute;inset:-2px;border-radius:50%;border:1px solid rgba(255,255,255,.5);
-  box-shadow:inset 0 0 12px rgba(255,255,255,.3);pointer-events:none;
-}
-.mascot-dock .dock-mascot .mascot-shine {
-  width:45px!important;height:15px!important;top:19px!important;left:25px!important;
-  filter:none!important;background:rgba(255,255,255,.95)!important;
-  box-shadow:0 0 12px rgba(255,255,255,.8);
-}
-.mascot-dock .dock-mascot .mascot-face {top:59px!important;left:43px!important;gap:29px!important;}
-.mascot-dock .dock-mascot .mascot-face .eye {width:9px!important;height:13px!important;}
-.mascot-dock .dock-mascot .mascot-smile {top:79px!important;left:64px!important;width:18px!important;height:9px!important;}
-.mascot-dock .dock-mascot .mascot-hearts {top:52px!important;left:29px!important;width:90px!important;font-size:16px!important;letter-spacing:7px!important;}
-.mascot-dock .dock-mascot .mascot-brows {top:42px!important;left:39px!important;font-size:15px!important;}
-@keyframes bubbleTravel {
-  0%   {transform:translate3d(-28vw,0,0) rotate(-7deg)}
-  22%  {transform:translate3d(22vw,13vh,0) rotate(5deg)}
-  48%  {transform:translate3d(34vw,48vh,0) rotate(-4deg)}
-  73%  {transform:translate3d(-20vw,57vh,0) rotate(7deg)}
-  100% {transform:translate3d(-32vw,24vh,0) rotate(-5deg)}
-}
-
-/* The whole interface should read as layered, translucent glass. */
-.boom-app,.boom-main,.main,.chat-area,.conversation {background:transparent!important;}
-.boom-sidebar {
- background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.045))!important;
- border-right:1px solid rgba(255,255,255,.24)!important;
- box-shadow:inset -1px 0 rgba(255,255,255,.12),8px 0 34px rgba(3,14,35,.10)!important;
-}
-.boom-composer,.chat-input,.message-content,.glass-button,.quick-card,
-.prompt-grid button,.liquid-card,.intro-card,.onboarding-card,.voice-card {
- background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.075))!important;
- border:1px solid rgba(255,255,255,.32)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 10px 28px rgba(4,17,42,.12)!important;
- -webkit-backdrop-filter:blur(16px) saturate(155%)!important;
- backdrop-filter:blur(16px) saturate(155%)!important;
-}
-.message-row.user .message-content {
- background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.09))!important;
-}
-@media(max-width:700px) {
- .mascot-dock .dock-mascot {left:calc(50% - 58px)!important;top:16%!important;width:116px!important;height:116px!important;min-width:116px!important;}
- .mascot-dock .dock-mascot .mascot-face {top:48px!important;left:34px!important;gap:23px!important;}
- .mascot-dock .dock-mascot .mascot-face .eye {width:7px!important;height:10px!important;}
- .mascot-dock .dock-mascot .mascot-smile {top:64px!important;left:51px!important;width:15px!important;}
- .mascot-dock .dock-mascot .mascot-shine {top:15px!important;left:20px!important;width:36px!important;}
- .mascot-dock .dock-mascot .mascot-hearts {top:42px!important;left:22px!important;font-size:13px!important;}
- .mascot-dock .dock-mascot .mascot-brows {top:34px!important;left:31px!important;font-size:12px!important;}
-}
-@media(prefers-reduced-motion:reduce) {
- .mascot-dock .dock-mascot {animation:none!important;left:auto!important;right:18px!important;top:110px!important;}
-}
-
 </style>
 </head>
 <body>
 <div class="app boom-app">
   <aside class="sidebar boom-sidebar">
-    <div class="brand"><div class="logo">✦</div><span>boom</span></div>
+    <div class="brand"><div class="logo">✳</div><span>boom</span></div>
     <button class="new-chat-button" onclick="startNewChat()"><span>＋</span> Новый чат</button>
     <div class="chat-list-title">ТВОИ ДИАЛОГИ</div>
     <div class="chat-list" id="chatList"></div>
@@ -1318,15 +1004,9 @@ body::before,body::after {animation:none!important;filter:none!important;}
         <button class="glass-button icon-button" onclick="openVoice()" aria-label="Голосовой режим">🎙</button>
       </div>
     </header>
-    <div class="mascot-dock" aria-label="Виртуальный помощник Boom">
-      <div class="boom-mascot dock-mascot welcome-mascot" data-mood="neutral">
-        <div class="mascot-shine"></div><div class="mascot-face"><span class="eye eye-left"></span><span class="eye eye-right"></span></div>
-        <div class="mascot-smile"></div><div class="mascot-hearts">♥ ♥</div><div class="mascot-brows">⌒　⌒</div>
-      </div>
-    </div>
 
     <section class="welcome-panel" id="welcomePanel">
-      <div class="welcome-mascot-wrap"><div class="boom-mascot welcome-mascot"><div class="mascot-shine"></div><div class="mascot-face"><span class="eye eye-left"></span><span class="eye eye-right"></span></div><div class="mascot-smile"></div><div class="mascot-hearts">♥ ♥</div><div class="mascot-brows">⌒　⌒</div><div class="mascot-star">✦</div></div></div>
+      <div class="welcome-symbol">✳</div>
       <div class="welcome-kicker">ТВОЙ ЛИЧНЫЙ ИИ</div>
       <h1 id="welcomeTitle">Привет! Чем займёмся?</h1>
       <p>Спроси о чём угодно, попроси объяснить сложное или просто начни разговор.</p>
@@ -1343,7 +1023,7 @@ body::before,body::after {animation:none!important;filter:none!important;}
     <div class="composer-wrap">
       <div class="chat-input boom-composer">
         <textarea id="message" rows="1" placeholder="Напиши сообщение Boom..." onkeydown="handleComposerKey(event)" aria-label="Сообщение"></textarea>
-        <button class="composer-voice" onclick="openVoice()" aria-label="Голосовой ввод" title="Голосовой ввод">⌁</button><button class="send" onclick="sendMessage()" aria-label="Отправить сообщение">↑</button>
+        <button class="send" onclick="sendMessage()" aria-label="Отправить сообщение">↑</button>
       </div>
       <div class="chat-hint">Boom может ошибаться. Важную информацию лучше перепроверять.</div>
     </div>
@@ -1382,23 +1062,119 @@ body::before,body::after {animation:none!important;filter:none!important;}
 <!-- ===== BOOM ONBOARDING SCREEN ===== -->
 
 <div class="onboarding" id="onboarding">
-  <div class="onboarding-card liquid-card">
-    <div class="onboarding-logo">✦</div>
-    <p class="welcome-kicker">BOOM · ЛИЧНЫЙ ИИ</p>
-    <h2>Привет. Давай знакомиться.</h2>
-    <p class="onboarding-description">Я буду рядом, чтобы помогать, объяснять и придумывать новое.</p>
-    <label class="onboarding-label" for="userName">Как тебя зовут?</label>
-    <input class="onboarding-input" id="userName" placeholder="Твоё имя" maxlength="30" autocomplete="given-name">
-    <label class="onboarding-label" for="botTone">В каком стиле мне отвечать?</label>
+  <div class="onboarding-card">
+
+    <div class="onboarding-logo">✳</div>
+
+    <h2>Давай знакомиться!</h2>
+
+    <p class="onboarding-description">
+      Я Boom — твой личный ИИ-помощник.
+      Давай немного настроим меня, чтобы нам было комфортно общаться.
+    </p>
+
+    <label class="onboarding-label" for="userName">
+      Как тебя зовут?
+    </label>
+
+    <input
+      class="onboarding-input"
+      id="userName"
+      placeholder="Например, Алексей"
+      maxlength="30"
+    >
+
+    <label class="onboarding-label" for="userAddress">
+      Как мне к тебе обращаться?
+    </label>
+
+    <input
+      class="onboarding-input"
+      id="userAddress"
+      placeholder="Например, Лёша, Алекс, дружище..."
+      maxlength="30"
+    >
+
+    <label class="onboarding-label" for="botTone">
+      Какой характер мне выбрать?
+    </label>
+
     <select class="onboarding-select" id="botTone">
-      <option value="friendly">Дружелюбно и естественно</option>
-      <option value="calm">Спокойно и мягко</option>
-      <option value="serious">Кратко и по делу</option>
-      <option value="cute">Тепло и заботливо</option>
-      <option value="sarcastic">С юмором и характером</option>
+      <option value="friendly">😊 Дружелюбный и общительный</option>
+      <option value="calm">🧘 Спокойный и рассудительный</option>
+      <option value="cute">🥰 Милый и заботливый</option>
+      <option value="sarcastic">😏 С сарказмом и шутками</option>
+      <option value="serious">🎓 Серьёзный и деловой</option>
+      <option value="bold">🔥 Дерзкий и прямолинейный</option>
     </select>
-    <button class="onboarding-button liquid-button" onclick="finishOnboarding()">Продолжить <span>→</span></button>
-    <div class="onboarding-note">Имя и стиль можно будет изменить позже.</div>
+
+    <label class="onboarding-label" for="botDetail">
+      Как мне объяснять информацию?
+    </label>
+
+    <select class="onboarding-select" id="botDetail">
+      <option value="simple">Просто и понятно</option>
+      <option value="balanced">Средне, с подробностями</option>
+      <option value="deep">Максимально подробно и технически</option>
+    </select>
+
+    <label class="onboarding-label" for="botHumor">
+      А как насчёт юмора?
+    </label>
+
+    <select class="onboarding-select" id="botHumor">
+      <option value="often">Побольше шуток</option>
+      <option value="sometimes" selected>Иногда, по ситуации</option>
+      <option value="never">Лучше без шуток</option>
+    </select>
+
+    <label class="onboarding-label">
+      Что тебе интересно?
+    </label>
+
+    <div class="onboarding-options">
+
+      <label class="onboarding-option">
+        <input type="checkbox" name="interest" value="Учёба и знания">
+        📚 Учёба
+      </label>
+
+      <label class="onboarding-option">
+        <input type="checkbox" name="interest" value="Технологии и техника">
+        💻 Технологии
+      </label><label class="onboarding-option">
+        <input type="checkbox" name="interest" value="Творчество и идеи">
+        🎨 Творчество
+      </label>
+
+      <label class="onboarding-option">
+        <input type="checkbox" name="interest" value="Планы и продуктивность">
+        📅 Продуктивность
+      </label>
+
+      <label class="onboarding-option">
+        <input type="checkbox" name="interest" value="Игры и развлечения">
+        🎮 Игры
+      </label>
+
+      <label class="onboarding-option">
+        <input type="checkbox" name="interest" value="Путешествия и мир">
+        🌍 Путешествия
+      </label>
+
+    </div>
+
+    <button
+      class="onboarding-button"
+      onclick="finishOnboarding()"
+    >
+      Начать пользоваться Boom ✨
+    </button>
+
+    <div class="onboarding-note">
+      Настройки сохраняются в этом браузере.
+    </div>
+
   </div>
 </div>
 
@@ -1406,20 +1182,60 @@ body::before,body::after {animation:none!important;filter:none!important;}
   <!-- ===== BOOM INTRODUCTION ===== -->
 
 <div class="intro-screen" id="introScreen">
-  <div class="intro-card liquid-card">
-    <div class="onboarding-logo">✦</div>
-    <p class="welcome-kicker">РАД ЗНАКОМСТВУ</p>
-    <h2>Вот что мы можем вместе</h2>
-    <p class="intro-description">Не просто ответы — помощник для твоих идей и повседневных задач.</p>
+  <div class="intro-card">
+
+    <div class="onboarding-logo">✳</div>
+
+    <h2>Приятно познакомиться! ✨</h2>
+
+    <p class="intro-description">
+      Теперь немного расскажу, что мы сможем делать вместе.
+    </p>
+
     <div class="intro-grid">
-      <div class="intro-feature"><div class="intro-feature-icon">◌</div><strong>Общаться</strong><p>Обсуждать любые темы и поддерживать разговор.</p></div>
-      <div class="intro-feature"><div class="intro-feature-icon">⌘</div><strong>Разбираться</strong><p>Объяснять сложное простым и понятным языком.</p></div>
-      <div class="intro-feature"><div class="intro-feature-icon">✧</div><strong>Создавать</strong><p>Придумывать идеи, тексты и проекты.</p></div>
-      <div class="intro-feature"><div class="intro-feature-icon">◷</div><strong>Планировать</strong><p>Помогать организовать дела и цели.</p></div>
-      <div class="intro-feature"><div class="intro-feature-icon">◎</div><strong>Говорить</strong><p>Использовать голосовой ввод, когда удобно.</p></div>
-      <div class="intro-feature"><div class="intro-feature-icon">⌕</div><strong>Узнавать</strong><p>Находить объяснения и новые знания.</p></div>
+
+      <div class="intro-feature">
+        <div class="intro-feature-icon">💬</div>
+        <strong>Общение</strong>
+        <p>Отвечать на вопросы, обсуждать идеи и просто разговаривать.</p>
+      </div>
+
+      <div class="intro-feature">
+        <div class="intro-feature-icon">🧠</div>
+        <strong>Обучение</strong>
+        <p>Объяснять сложные темы простым и понятным языком.</p>
+      </div>
+
+      <div class="intro-feature">
+        <div class="intro-feature-icon">💡</div>
+        <strong>Идеи</strong>
+        <p>Помогать придумывать проекты, решения и новые задумки.</p>
+      </div>
+
+      <div class="intro-feature">
+        <div class="intro-feature-icon">📅</div>
+        <strong>Планирование</strong>
+        <p>Составлять планы, организовывать дела и достигать целей.</p>
+      </div>
+
+      <div class="intro-feature">
+        <div class="intro-feature-icon">💻</div>
+        <strong>Технологии</strong>
+        <p>Разбираться в компьютерах, программировании и технике.</p>
+      </div>
+
+      <div class="intro-feature">
+        <div class="intro-feature-icon">🌍</div>
+        <strong>Рекомендации</strong>
+        <p>Подбирать интересные занятия и полезную информацию.</p>
+      </div>
+
     </div>
-    <button class="intro-finish liquid-button" onclick="finishIntroduction()">Добро пожаловать <span>→</span></button>
+
+    <button class="intro-finish" onclick="finishIntroduction()">
+      Начать пользоваться Boom ✨
+    </button>
+
   </div>
 </div>
 
@@ -1490,32 +1306,13 @@ function renderChatList() {
     list.appendChild(button);
   });
 }
-function setMascotMood(mood) {
-  document.querySelectorAll('.welcome-mascot').forEach(mascot => {
-    mascot.dataset.mood = mood || 'neutral';
-    mascot.classList.remove('mood-change');
-    void mascot.offsetWidth;
-    mascot.classList.add('mood-change');
-  });
-}
-function detectMascotMood(text, role) {
-  const value = String(text || '').toLowerCase();
-  if (/люблю|обожаю|спасибо.*люб|❤️|😍|🥰|😘|💗|💖|💕|♥/.test(value)) return 'love';
-  if (/ахах|хаха|смешно|ура|класс|супер|круто|рад|весел|😂|🤣|😄|😁|🎉|😊/.test(value)) return 'happy';
-  if (/почему|как это|интересно|что если|не понимаю|объясни|\?/.test(value)) return 'curious';
-  if (/грустно|плохо|одиноко|устал|обидно|страшно|😢|😭|💔/.test(value)) return 'sad';
-  if (role === 'pending') return 'thinking';
-  return 'neutral';
-}
 function makeMessageRow(role, text, pending) {
   const row = document.createElement('div');
   row.className = 'message-row ' + (role === 'user' ? 'user' : 'assistant');
-  if (role === 'user') setMascotMood(detectMascotMood(text, 'user'));
-  if (pending) setMascotMood('thinking');
   if (role !== 'user') {
     const avatar = document.createElement('div');
     avatar.className = 'message-avatar';
-    avatar.innerHTML = '<span class="brand-star">✦</span>';
+    avatar.textContent = '✳';
     row.appendChild(avatar);
   }
   const content = document.createElement('div');
@@ -1530,7 +1327,6 @@ function renderConversation() {
   const chat = currentChat();
   if (!area || !chat) return;
   area.textContent = '';
-  setMascotMood('neutral');
   const hasMessages = chat.messages.length > 0;
   welcome.style.display = hasMessages ? 'none' : '';
   chat.messages.forEach(message => {
@@ -1588,16 +1384,7 @@ async function sendMessage() {
     const recent = chat.messages.slice(-12);
     let context = recent.map(item => (item.role === 'user' ? 'Пользователь: ' : 'Boom: ') + item.content).join('\n\n');
     if (context.length > 3450) context = context.slice(-3450);
-    const profile = JSON.parse(localStorage.getItem('boomProfile') || '{}');
-    const toneGuide = {
-      friendly:'Отвечай дружелюбно и естественно.',
-      calm:'Отвечай спокойно и мягко.',
-      serious:'Отвечай кратко и по делу.',
-      cute:'Отвечай тепло и заботливо.',
-      sarcastic:'Добавляй уместный лёгкий юмор.'
-    };
-    const style = toneGuide[profile.tone] || toneGuide.friendly;
-    const prompt = 'Ты Boom, личный ИИ-помощник. ' + style + ' Обращайся к пользователю по имени ' + (profile.name || '') + '. Учитывай историю диалога и ответь на последнее сообщение.\\n\\n' + context;
+    const prompt = 'Продолжай диалог, учитывая историю. Отвечай на последнее сообщение пользователя.\n\n' + context;
     const response = await fetch(BOOM_API_URL, {
       method:'POST',
       headers:{ 'Content-Type':'text/plain;charset=UTF-8' },
@@ -1613,13 +1400,11 @@ async function sendMessage() {
     }
     const answer = data.answer || 'Пустой ответ от Boom.';
     pending.content.textContent = answer;
-    setMascotMood(detectMascotMood(answer, 'assistant'));
     pending.content.classList.remove('pending');
     chat.messages.push({ role:'assistant', content:answer });
     saveChats();
   } catch (error) {
     pending.content.textContent = 'Не удалось получить ответ: ' + error.message;
-    setMascotMood('thinking');
     pending.content.classList.remove('pending');
   } finally {
     button.disabled = false;
@@ -1631,20 +1416,30 @@ async function sendMessage() {
 // ===== BOOM USER PROFILE =====
 function finishOnboarding() {
   const name = document.getElementById('userName').value.trim();
+  const address = document.getElementById('userAddress').value.trim();
+
   if (!name) {
     alert('Напиши, пожалуйста, своё имя 😊');
     document.getElementById('userName').focus();
     return;
   }
+
+  const interests = Array.from(
+    document.querySelectorAll('input[name="interest"]:checked')
+  ).map(item => item.value);
+
   const profile = {
-    name:name,
-    address:name,
-    tone:document.getElementById('botTone').value,
-    version:2,
-    completed:true
+    name: name,
+    address: address || name,
+    tone: document.getElementById('botTone').value,
+    detail: document.getElementById('botDetail').value,
+    humor: document.getElementById('botHumor').value,
+    interests: interests,completed: true
   };
+
   localStorage.setItem('boomProfile', JSON.stringify(profile));
   applyBoomProfile(profile);
+
   document.getElementById('onboarding').classList.remove('visible');
   document.getElementById('introScreen').classList.add('visible');
 }
@@ -1690,11 +1485,10 @@ function loadBoomProfile() {
     try {
       const profile = JSON.parse(saved);
 
-      if (profile.completed && profile.version === 2) {
+      if (profile.completed) {
         applyBoomProfile(profile);
         return;
       }
-      if (profile.name) document.getElementById('userName').value = profile.name;
     } catch (error) {
       localStorage.removeItem('boomProfile');
     }
@@ -1727,7 +1521,7 @@ function closeVoice(){
   screen.setAttribute('aria-hidden','true');
 }
 function repeatVoiceHelp(){
-  document.getElementById('voiceDescription').textContent='Нажми на микрофон и произнеси сообщение. Распознанный текст появится в поле чата.';
+  document.getElementById('voiceDescription').textContent='Сейчас доступен экран голосового режима и распознавание речи в совместимых браузерах. Чтобы Бум отвечал голосом, позже подключим ИИ и синтез речи.';
 }
 function toggleVoiceMic(){
   if(boomListening){stopVoiceRecognition();return;}
@@ -1757,9 +1551,7 @@ function startVoiceRecognition(){
       for(let i=event.resultIndex;i<event.results.length;i++){transcript+=event.results[i][0].transcript;}
       document.getElementById('voiceDescription').textContent=transcript||'Слушаю…';
       if(event.results[event.results.length-1].isFinal&&transcript.trim()){
-        document.getElementById('voiceStatus').textContent='Я услышал';document.getElementById('voiceDescription').textContent='«'+transcript.trim()+'»';
-        const composerInput=document.getElementById('message');
-        if(composerInput){composerInput.value=transcript.trim();composerInput.dispatchEvent(new Event('input'));}
+        document.getElementById('voiceStatus').textContent='Я услышал';document.getElementById('voiceDescription').textContent='«'+transcript.trim()+'» — пока я только распознаю речь. Подключение ИИ будет следующим этапом.';
       }
     };
     boomRecognition.onerror=(event)=>{
