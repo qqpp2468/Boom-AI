@@ -1217,13 +1217,76 @@ function fillChat(text) {
   document.getElementById('message').value = text;
   document.getElementById('message').focus();
 }
-function sendMessage() {
+async function sendMessage() {
   const input = document.getElementById('message');
   const message = input.value.trim();
-  if (!message) return;
-  showToast('Boom пока учится отвечать. Подключение ИИ — следующий этап!');
+  const button = document.querySelector('.send');
+
+  if (!message || button.disabled) return;
+
+  let history = document.getElementById('boomChatHistory');
+
+  if (!history) {
+    history = document.createElement('div');
+    history.id = 'boomChatHistory';
+    history.style.cssText =
+      'display:flex;flex-direction:column;gap:12px;margin:18px 0;';
+    document.querySelector('.chat-input').before(history);
+  }
+
+  function addBubble(text, isUser) {
+    const bubble = document.createElement('div');
+    bubble.textContent = text;
+    bubble.style.cssText = `
+      align-self:${isUser ? 'flex-end' : 'flex-start'};
+      max-width:85%;
+      padding:12px 16px;
+      border-radius:17px;
+      background:${isUser ? '#8174ee' : 'rgba(130,115,220,.12)'};
+      color:${isUser ? 'white' : 'var(--text)'};
+      font-size:13px;
+      line-height:1.6;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+    `;
+    history.appendChild(bubble);
+    return bubble;
+  }
+
+  addBubble(message, true);
   input.value = '';
-}// ===== BOOM USER PROFILE =====
+  button.disabled = true;
+
+  const loading = addBubble('Boom думает…', false);
+
+  try {
+    const response = await fetch(
+      'https://boom-ai-server.qazxcvbnmlp-ru111.workers.dev/',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Ошибка сервера');
+    }
+
+    loading.textContent = data.answer || 'Пустой ответ от Boom.';
+  } catch (error) {
+    loading.textContent =
+      'Не удалось получить ответ: ' + error.message;
+  } finally {
+    button.disabled = false;
+    input.focus();
+  }
+}
+// ===== BOOM USER PROFILE =====
 function finishOnboarding() {
   const name = document.getElementById('userName').value.trim();
   const address = document.getElementById('userAddress').value.trim();
