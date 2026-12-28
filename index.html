@@ -150,8 +150,7 @@ button { font: inherit; cursor: pointer; }
   font-size:clamp(31px,4vw,48px);
   letter-spacing:-2.4px;
   line-height:1.1;
-  margin:15px 0 12px;
-}.hero p { color:#858597; font-size:14px; line-height:1.7; margin:0; }
+  margin:15px 0 12px;}.hero p { color:#858597; font-size:14px; line-height:1.7; margin:0; }
 .orb {
   width:170px; height:170px; flex-shrink:0;
   margin-right:50px;
@@ -284,8 +283,7 @@ button { font: inherit; cursor: pointer; }
 
 .chat-box {
   margin-top:35px;
-  background:rgba(255,255,255,.75);
-  border:1px solid white;
+  background:rgba(255,255,255,.75);border:1px solid white;
   border-radius:23px;
   padding:20px;
   box-shadow:var(--shadow);
@@ -437,8 +435,7 @@ button { font: inherit; cursor: pointer; }
     background: linear-gradient(135deg,#30294b,#27243b);
   }
 
-  .recommend.two {
-    background: linear-gradient(135deg,#20394b,#202c3b);
+  .recommend.two {background: linear-gradient(135deg,#20394b,#202c3b);
   }
 
   .recommend.three {
@@ -501,8 +498,7 @@ button { font: inherit; cursor: pointer; }
   max-height: 92vh;
   overflow-y: auto;
   padding: 32px;
-  border-radius: 30px;
-  background: #ffffff;
+  border-radius: 30px;background: #ffffff;
   color: #29263d;
   box-shadow: 0 30px 100px rgba(20, 15, 60, .25);
   animation: welcomeIn .4s ease;
@@ -738,8 +734,7 @@ button { font: inherit; cursor: pointer; }
   margin-top: 23px;
   background: linear-gradient(120deg, #a095ff, #7568e4);
   color: white;
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: 700;font-size: 14px;
   cursor: pointer;
 }
 
@@ -855,6 +850,27 @@ button { font: inherit; cursor: pointer; }
     animation-duration: .01ms;
   }
 }
+/* ===== BOOM VOICE ===== */
+.voice-screen{display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;padding:20px;color:#fff;background:radial-gradient(ellipse at 50% 25%,#403477 0%,transparent 55%),linear-gradient(145deg,#17132d,#090914)}
+.voice-screen.visible{display:flex;animation:voiceFadeIn .3s ease}
+.voice-card{width:100%;max-width:440px;min-height:570px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
+.voice-top{width:100%;display:flex;align-items:center;justify-content:space-between}
+.voice-title{font-size:14px;font-weight:700;letter-spacing:1px}
+.voice-close{width:40px;height:40px;border:1px solid #ffffff30;border-radius:50%;color:#fff;background:#ffffff12;font-size:20px}
+.voice-mascot{width:175px;height:175px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#c2b5ff,#8170ed 48%,#45368f);box-shadow:0 0 45px #9178ff80,0 0 110px #755bff33;animation:voiceFloat 4s ease-in-out infinite}
+.voice-mascot .boom-mascot{transform:scale(1.15)}
+.voice-mascot.listening{box-shadow:0 0 0 15px #9178ff20,0 0 0 35px #9178ff12,0 0 90px #9178ffaa}
+.voice-status{font-size:25px;font-weight:700;margin-top:24px}
+.voice-description{color:#ffffff99;font-size:13px;line-height:1.5;margin-top:10px;min-height:40px;max-width:310px}
+.voice-controls{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:28px}
+.voice-control{width:62px;height:62px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff15;color:#fff;font-size:23px}
+.voice-control.muted{background:#8174ee}
+.voice-control.end{width:72px;height:72px;background:#e94d65;border:0;font-size:26px}
+.voice-bottom-note{color:#ffffff66;font-size:10px;margin-top:18px}@keyframes voiceFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes voiceFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+@media(max-width:480px){.voice-card{min-height:520px;padding:22px 10px}.voice-mascot{width:150px;height:150px}}
+/* ===== END BOOM VOICE ===== */
+
 </style>
 </head>
 <body>
@@ -888,6 +904,7 @@ button { font: inherit; cursor: pointer; }
       <div class="top-note" id="dateText">Твой личный ИИ-помощник</div>
       <div class="top-actions">
         <button class="glass-button icon-button" onclick="showToast('Уведомлений пока нет')">♧</button>
+        <button class="glass-button" onclick="openVoice()">Boom Voice</button>
         <button class="glass-button" onclick="showToast('Настройки скоро появятся')">Настройки</button>
       </div>
     </header>
@@ -944,8 +961,7 @@ button { font: inherit; cursor: pointer; }
       <div class="section-heading">
         <h2>Подборки для тебя</h2>
         <span>Открой что-нибудь новое</span>
-      </div>
-      <div class="recommend-grid"><div class="recommend one" onclick="fillChat('Предложи мне необычные проекты, которые можно сделать самостоятельно')">
+      </div><div class="recommend-grid"><div class="recommend one" onclick="fillChat('Предложи мне необычные проекты, которые можно сделать самостоятельно')">
           <div class="tag">ИДЕИ И ТВОРЧЕСТВО</div>
           <h3>Идеи, которые хочется воплотить</h3>
           <p>От маленьких экспериментов до больших проектов.</p>
@@ -970,12 +986,41 @@ button { font: inherit; cursor: pointer; }
       <h2>Спросить у Boom</h2>
       <div class="chat-input">
         <input id="message" type="text" placeholder="Напиши, что у тебя на уме..." onkeydown="if(event.key==='Enter')sendMessage()">
-        <button class="send" onclick="sendMessage()">↑</button>
-      </div>
+        <button class="send" onclick="sendMessage()">↑</button></div>
       <div class="chat-hint">Пока это демонстрационный интерфейс. Настоящий ИИ подключим следующим этапом.</div>
     </section>
   </main>
 </div>
+<!-- ===== BOOM VOICE SCREEN ===== -->
+<div class="voice-screen" id="voiceScreen" aria-hidden="true">
+  <div class="voice-card">
+    <div class="voice-top">
+      <span class="voice-title">BOOM VOICE</span>
+      <button class="voice-close" onclick="closeVoice()" aria-label="Закрыть">×</button>
+    </div>
+    <div>
+      <div class="voice-mascot" id="voiceMascot">
+        <div class="boom-mascot">
+          <div class="mascot-shine"></div>
+          <div class="mascot-face"><span></span><span></span></div>
+          <div class="mascot-smile"></div>
+        </div>
+      </div>
+      <div class="voice-status" id="voiceStatus">Я тебя слушаю</div>
+      <div class="voice-description" id="voiceDescription">Нажми на микрофон и говори. Распознавание речи зависит от поддержки браузера.</div>
+    </div>
+    <div>
+      <div class="voice-controls">
+        <button class="voice-control" id="voiceMic" onclick="toggleVoiceMic()" aria-label="Микрофон">🎙</button>
+        <button class="voice-control end" onclick="closeVoice()" aria-label="Завершить">☎</button>
+        <button class="voice-control" onclick="repeatVoiceHelp()" aria-label="Подсказка">?</button>
+      </div>
+      <div class="voice-bottom-note">Голосовой интерфейс Boom · подключение ИИ будет добавлено отдельно</div>
+    </div>
+  </div>
+</div>
+<!-- ===== END BOOM VOICE SCREEN ===== -->
+
 <!-- ===== BOOM ONBOARDING SCREEN ===== -->
 
 <div class="onboarding" id="onboarding">
@@ -1059,9 +1104,7 @@ button { font: inherit; cursor: pointer; }
       <label class="onboarding-option">
         <input type="checkbox" name="interest" value="Технологии и техника">
         💻 Технологии
-      </label>
-
-      <label class="onboarding-option">
+      </label><label class="onboarding-option">
         <input type="checkbox" name="interest" value="Творчество и идеи">
         🎨 Творчество
       </label>
@@ -1201,8 +1244,7 @@ function finishOnboarding() {
     tone: document.getElementById('botTone').value,
     detail: document.getElementById('botDetail').value,
     humor: document.getElementById('botHumor').value,
-    interests: interests,
-    completed: true
+    interests: interests,completed: true
   };
 
   localStorage.setItem('boomProfile', JSON.stringify(profile));
@@ -1269,6 +1311,83 @@ function loadBoomProfile() {
 loadBoomProfile();
 
 // ===== END USER PROFILE =====
+/* ===== BOOM VOICE CONTROLS ===== */
+let boomRecognition=null;
+let boomListening=false;
+function openVoice(){
+  const screen=document.getElementById('voiceScreen');
+  screen.classList.add('visible');
+  screen.setAttribute('aria-hidden','false');
+  document.getElementById('voiceStatus').textContent='Я тебя слушаю';
+  document.getElementById('voiceDescription').textContent='Нажми на микрофон и говори. Распознавание речи зависит от поддержки браузера.';
+}
+function closeVoice(){
+  stopVoiceRecognition();
+  const screen=document.getElementById('voiceScreen');
+  screen.classList.remove('visible');
+  screen.setAttribute('aria-hidden','true');
+}
+function repeatVoiceHelp(){
+  document.getElementById('voiceDescription').textContent='Сейчас доступен экран голосового режима и распознавание речи в совместимых браузерах. Чтобы Бум отвечал голосом, позже подключим ИИ и синтез речи.';
+}
+function toggleVoiceMic(){
+  if(boomListening){stopVoiceRecognition();return;}
+  startVoiceRecognition();
+}
+function startVoiceRecognition(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    document.getElementById('voiceStatus').textContent='Микрофон недоступен';
+    document.getElementById('voiceDescription').textContent='Этот браузер не поддерживает распознавание речи. Попробуй Chrome или Safari с разрешением на микрофон.';
+    return;
+  }
+  try{
+    boomRecognition=new SpeechRecognition();
+    boomRecognition.lang='ru-RU';
+    boomRecognition.continuous=true;
+    boomRecognition.interimResults=true;
+    boomRecognition.onstart=()=>{
+      boomListening=true;
+      document.getElementById('voiceStatus').textContent='Слушаю…';
+      document.getElementById('voiceDescription').textContent='Говори — текст появится здесь.';
+      document.getElementById('voiceMascot').classList.add('listening');
+      document.getElementById('voiceMic').classList.add('muted');
+    };
+    boomRecognition.onresult=(event)=>{
+      let transcript='';
+      for(let i=event.resultIndex;i<event.results.length;i++){transcript+=event.results[i][0].transcript;}
+      document.getElementById('voiceDescription').textContent=transcript||'Слушаю…';
+      if(event.results[event.results.length-1].isFinal&&transcript.trim()){
+        document.getElementById('voiceStatus').textContent='Я услышал';document.getElementById('voiceDescription').textContent='«'+transcript.trim()+'» — пока я только распознаю речь. Подключение ИИ будет следующим этапом.';
+      }
+    };
+    boomRecognition.onerror=(event)=>{
+      document.getElementById('voiceStatus').textContent='Не удалось распознать речь';
+      document.getElementById('voiceDescription').textContent=event.error==='not-allowed'?'Разреши доступ к микрофону в настройках браузера.':'Проверь подключение к интернету и разрешение на микрофон.';
+      stopVoiceRecognition();
+    };
+    boomRecognition.onend=()=>{
+      boomListening=false;
+      document.getElementById('voiceMascot').classList.remove('listening');
+      document.getElementById('voiceMic').classList.remove('muted');
+    };
+    boomRecognition.start();
+  }catch(error){
+    document.getElementById('voiceStatus').textContent='Не получилось включить микрофон';
+    document.getElementById('voiceDescription').textContent='Закрой и снова открой голосовой режим.';
+    stopVoiceRecognition();
+  }
+}
+function stopVoiceRecognition(){
+  if(boomRecognition){try{boomRecognition.stop();}catch(error){}boomRecognition=null;}
+  boomListening=false;
+  const mascot=document.getElementById('voiceMascot');
+  const mic=document.getElementById('voiceMic');
+  if(mascot)mascot.classList.remove('listening');
+  if(mic)mic.classList.remove('muted');
+}
+/* ===== END BOOM VOICE CONTROLS ===== */
+
 const date = new Date();
 document.getElementById('dateText').textContent =
   date.toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'});
