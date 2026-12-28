@@ -1085,12 +1085,42 @@ body::after {
 body::before,body::after { z-index:0!important; }
 .boom-app { position:relative;z-index:1; }
 .onboarding,.intro-screen,.voice-screen,.toast { z-index:9999; }
+
+/* BOOM FOUR-POINT STAR + EXPRESSIVE LIQUID MASCOT */
+.logo,.onboarding-logo,.message-avatar,.mascot-star{display:grid;place-items:center}
+.logo,.onboarding-logo,.message-avatar{color:#fff!important}
+.logo,.onboarding-logo{font-family:Georgia,serif;font-size:31px!important;font-weight:400}
+.message-avatar{font-family:Georgia,serif;font-size:21px!important}
+.brand-star{display:block;line-height:1;font-family:Georgia,serif;font-size:21px;color:#fff;text-shadow:0 0 10px rgba(255,255,255,.55)}
+.mascot-face{position:absolute;display:flex;align-items:center}
+.mascot-face .eye{display:block;width:6px;height:9px;border-radius:50%;background:rgba(31,59,103,.86);transition:all .22s ease}
+.mascot-smile{position:absolute;height:7px;border:2px solid rgba(31,59,103,.8);border-top:0;border-left-color:transparent;border-right-color:transparent;border-radius:0 0 50% 50%;transition:all .22s ease}
+.mascot-hearts,.mascot-brows{position:absolute;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.mascot-hearts{top:43px;left:20px;width:65px;text-align:center;color:#ff6eaa;font-size:12px;letter-spacing:7px;text-shadow:0 0 10px rgba(255,100,170,.8)}
+.mascot-brows{top:34px;left:24px;color:rgba(31,59,103,.75);font-size:12px;white-space:pre}
+.boom-mascot{transition:filter .25s ease,transform .25s ease}
+.boom-mascot[data-mood="thinking"] .eye{height:3px;transform:rotate(-12deg)}
+.boom-mascot[data-mood="thinking"] .mascot-smile{width:8px;left:48px;top:68px;border:0;border-top:2px solid rgba(31,59,103,.75);border-radius:50%}
+.boom-mascot[data-mood="thinking"] .mascot-brows{opacity:1;transform:rotate(-5deg)}
+.boom-mascot[data-mood="happy"] .eye{height:4px;border-radius:100% 100% 0 0;transform:scaleX(1.25)}
+.boom-mascot[data-mood="happy"] .mascot-smile{width:19px;height:10px;left:43px;top:64px;border-width:2px}
+.boom-mascot[data-mood="love"] .mascot-face .eye{opacity:0}
+.boom-mascot[data-mood="love"] .mascot-hearts{opacity:1}
+.boom-mascot[data-mood="love"] .mascot-smile{width:19px;height:10px;left:43px;top:65px}
+.boom-mascot[data-mood="curious"] .eye{width:8px;height:11px}
+.boom-mascot[data-mood="curious"] .mascot-smile{width:7px;height:5px;left:49px;top:67px;border:2px solid rgba(31,59,103,.8);border-radius:50%}
+.boom-mascot[data-mood="sad"] .mascot-smile{width:13px;left:46px;top:70px;border:0;border-top:2px solid rgba(31,59,103,.8);border-radius:50%}
+.boom-mascot[data-mood="thinking"]{filter:saturate(.88) brightness(1.04)}
+.boom-mascot[data-mood="love"]{filter:saturate(1.2) drop-shadow(0 0 12px rgba(255,115,180,.4))}
+@keyframes mascotPop{0%{transform:scale(.92)}55%{transform:scale(1.08)}100%{transform:scale(1)}}
+.boom-mascot.mood-change{animation:mascotPop .35s ease}
+
 </style>
 </head>
 <body>
 <div class="app boom-app">
   <aside class="sidebar boom-sidebar">
-    <div class="brand"><div class="logo">✳</div><span>boom</span></div>
+    <div class="brand"><div class="logo">✦</div><span>boom</span></div>
     <button class="new-chat-button" onclick="startNewChat()"><span>＋</span> Новый чат</button>
     <div class="chat-list-title">ТВОИ ДИАЛОГИ</div>
     <div class="chat-list" id="chatList"></div>
@@ -1113,7 +1143,7 @@ body::before,body::after { z-index:0!important; }
     </header>
 
     <section class="welcome-panel" id="welcomePanel">
-      <div class="welcome-mascot-wrap"><div class="boom-mascot welcome-mascot"><div class="mascot-shine"></div><div class="mascot-face"><span></span><span></span></div><div class="mascot-smile"></div><div class="mascot-star">✦</div></div></div>
+      <div class="welcome-mascot-wrap"><div class="boom-mascot welcome-mascot"><div class="mascot-shine"></div><div class="mascot-face"><span class="eye eye-left"></span><span class="eye eye-right"></span></div><div class="mascot-smile"></div><div class="mascot-hearts">♥ ♥</div><div class="mascot-brows">⌒　⌒</div><div class="mascot-star">✦</div></div></div>
       <div class="welcome-kicker">ТВОЙ ЛИЧНЫЙ ИИ</div>
       <h1 id="welcomeTitle">Привет! Чем займёмся?</h1>
       <p>Спроси о чём угодно, попроси объяснить сложное или просто начни разговор.</p>
@@ -1170,7 +1200,7 @@ body::before,body::after { z-index:0!important; }
 
 <div class="onboarding" id="onboarding">
   <div class="onboarding-card liquid-card">
-    <div class="onboarding-logo">✳</div>
+    <div class="onboarding-logo">✦</div>
     <p class="welcome-kicker">BOOM · ЛИЧНЫЙ ИИ</p>
     <h2>Привет. Давай знакомиться.</h2>
     <p class="onboarding-description">Я буду рядом, чтобы помогать, объяснять и придумывать новое.</p>
@@ -1194,7 +1224,7 @@ body::before,body::after { z-index:0!important; }
 
 <div class="intro-screen" id="introScreen">
   <div class="intro-card liquid-card">
-    <div class="onboarding-logo">✳</div>
+    <div class="onboarding-logo">✦</div>
     <p class="welcome-kicker">РАД ЗНАКОМСТВУ</p>
     <h2>Вот что мы можем вместе</h2>
     <p class="intro-description">Не просто ответы — помощник для твоих идей и повседневных задач.</p>
@@ -1277,13 +1307,32 @@ function renderChatList() {
     list.appendChild(button);
   });
 }
+function setMascotMood(mood) {
+  const mascot = document.querySelector('.welcome-mascot');
+  if (!mascot) return;
+  mascot.dataset.mood = mood || 'neutral';
+  mascot.classList.remove('mood-change');
+  void mascot.offsetWidth;
+  mascot.classList.add('mood-change');
+}
+function detectMascotMood(text, role) {
+  const value = String(text || '').toLowerCase();
+  if (/люблю|обожаю|спасибо.*люб|❤️|😍|🥰|😘|💗|💖|💕|♥/.test(value)) return 'love';
+  if (/ахах|хаха|смешно|ура|класс|супер|круто|рад|весел|😂|🤣|😄|😁|🎉|😊/.test(value)) return 'happy';
+  if (/почему|как это|интересно|что если|не понимаю|объясни|\?/.test(value)) return 'curious';
+  if (/грустно|плохо|одиноко|устал|обидно|страшно|😢|😭|💔/.test(value)) return 'sad';
+  if (role === 'pending') return 'thinking';
+  return 'neutral';
+}
 function makeMessageRow(role, text, pending) {
   const row = document.createElement('div');
   row.className = 'message-row ' + (role === 'user' ? 'user' : 'assistant');
+  if (role === 'user') setMascotMood(detectMascotMood(text, 'user'));
+  if (pending) setMascotMood('thinking');
   if (role !== 'user') {
     const avatar = document.createElement('div');
     avatar.className = 'message-avatar';
-    avatar.textContent = '✳';
+    avatar.innerHTML = '<span class="brand-star">✦</span>';
     row.appendChild(avatar);
   }
   const content = document.createElement('div');
@@ -1298,6 +1347,7 @@ function renderConversation() {
   const chat = currentChat();
   if (!area || !chat) return;
   area.textContent = '';
+  setMascotMood('neutral');
   const hasMessages = chat.messages.length > 0;
   welcome.style.display = hasMessages ? 'none' : '';
   chat.messages.forEach(message => {
@@ -1380,11 +1430,13 @@ async function sendMessage() {
     }
     const answer = data.answer || 'Пустой ответ от Boom.';
     pending.content.textContent = answer;
+    setMascotMood(detectMascotMood(answer, 'assistant'));
     pending.content.classList.remove('pending');
     chat.messages.push({ role:'assistant', content:answer });
     saveChats();
   } catch (error) {
     pending.content.textContent = 'Не удалось получить ответ: ' + error.message;
+    setMascotMood('thinking');
     pending.content.classList.remove('pending');
   } finally {
     button.disabled = false;
