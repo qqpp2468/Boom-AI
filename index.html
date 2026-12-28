@@ -1208,6 +1208,90 @@ body::before,body::after {animation:none!important;filter:none!important;}
   .welcome-mascot,.boom-mascot {animation:none!important;}
 }
 
+
+/* ===== BOOM GLASS WORLD + FLOATING PURPLE BUBBLE ===== */
+/* Bring back the larger violet bubble, now with a transparent glass shell. */
+.mascot-dock {
+  position:fixed!important;inset:0!important;width:auto!important;height:auto!important;
+  z-index:4!important;display:block!important;pointer-events:none!important;overflow:hidden;
+}
+.mascot-dock .dock-mascot {
+  position:absolute!important;
+  left:calc(50% - 73px)!important;top:17%!important;
+  width:146px!important;height:146px!important;min-width:146px!important;
+  transform:none!important;transform-origin:center;
+  border-radius:50%!important;
+  background:
+    radial-gradient(ellipse at 29% 18%,rgba(255,255,255,.98) 0 3%,rgba(255,255,255,.58) 7%,transparent 24%),
+    radial-gradient(ellipse at 72% 82%,rgba(111,91,224,.78),transparent 49%),
+    radial-gradient(circle at 50% 50%,rgba(172,151,255,.34) 0 40%,rgba(111,91,224,.28) 67%,rgba(255,255,255,.62) 86%,rgba(255,255,255,.13) 100%)!important;
+  border:1.5px solid rgba(255,255,255,.88)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),
+    inset -15px -18px 30px rgba(72,52,170,.34),
+    inset 9px 10px 24px rgba(255,255,255,.62),
+    0 18px 48px rgba(67,49,160,.28),0 0 26px rgba(255,255,255,.32)!important;
+  animation:bubbleTravel 26s ease-in-out infinite alternate!important;
+  will-change:transform;
+}
+.mascot-dock .dock-mascot::before {
+  content:"";position:absolute;inset:6px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at 27% 13%,rgba(255,255,255,.98) 0 2%,rgba(255,255,255,.45) 5%,transparent 17%),
+  linear-gradient(145deg,rgba(255,255,255,.36),transparent 36% 67%,rgba(190,177,255,.2));
+  border-top:1px solid rgba(255,255,255,.78);
+}
+.mascot-dock .dock-mascot::after {
+  content:"";position:absolute;inset:-2px;border-radius:50%;border:1px solid rgba(255,255,255,.5);
+  box-shadow:inset 0 0 12px rgba(255,255,255,.3);pointer-events:none;
+}
+.mascot-dock .dock-mascot .mascot-shine {
+  width:45px!important;height:15px!important;top:19px!important;left:25px!important;
+  filter:none!important;background:rgba(255,255,255,.95)!important;
+  box-shadow:0 0 12px rgba(255,255,255,.8);
+}
+.mascot-dock .dock-mascot .mascot-face {top:59px!important;left:43px!important;gap:29px!important;}
+.mascot-dock .dock-mascot .mascot-face .eye {width:9px!important;height:13px!important;}
+.mascot-dock .dock-mascot .mascot-smile {top:79px!important;left:64px!important;width:18px!important;height:9px!important;}
+.mascot-dock .dock-mascot .mascot-hearts {top:52px!important;left:29px!important;width:90px!important;font-size:16px!important;letter-spacing:7px!important;}
+.mascot-dock .dock-mascot .mascot-brows {top:42px!important;left:39px!important;font-size:15px!important;}
+@keyframes bubbleTravel {
+  0%   {transform:translate3d(-28vw,0,0) rotate(-7deg)}
+  22%  {transform:translate3d(22vw,13vh,0) rotate(5deg)}
+  48%  {transform:translate3d(34vw,48vh,0) rotate(-4deg)}
+  73%  {transform:translate3d(-20vw,57vh,0) rotate(7deg)}
+  100% {transform:translate3d(-32vw,24vh,0) rotate(-5deg)}
+}
+
+/* The whole interface should read as layered, translucent glass. */
+.boom-app,.boom-main,.main,.chat-area,.conversation {background:transparent!important;}
+.boom-sidebar {
+ background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.045))!important;
+ border-right:1px solid rgba(255,255,255,.24)!important;
+ box-shadow:inset -1px 0 rgba(255,255,255,.12),8px 0 34px rgba(3,14,35,.10)!important;
+}
+.boom-composer,.chat-input,.message-content,.glass-button,.quick-card,
+.prompt-grid button,.liquid-card,.intro-card,.onboarding-card,.voice-card {
+ background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.075))!important;
+ border:1px solid rgba(255,255,255,.32)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 10px 28px rgba(4,17,42,.12)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(155%)!important;
+ backdrop-filter:blur(16px) saturate(155%)!important;
+}
+.message-row.user .message-content {
+ background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.09))!important;
+}
+@media(max-width:700px) {
+ .mascot-dock .dock-mascot {left:calc(50% - 58px)!important;top:16%!important;width:116px!important;height:116px!important;min-width:116px!important;}
+ .mascot-dock .dock-mascot .mascot-face {top:48px!important;left:34px!important;gap:23px!important;}
+ .mascot-dock .dock-mascot .mascot-face .eye {width:7px!important;height:10px!important;}
+ .mascot-dock .dock-mascot .mascot-smile {top:64px!important;left:51px!important;width:15px!important;}
+ .mascot-dock .dock-mascot .mascot-shine {top:15px!important;left:20px!important;width:36px!important;}
+ .mascot-dock .dock-mascot .mascot-hearts {top:42px!important;left:22px!important;font-size:13px!important;}
+ .mascot-dock .dock-mascot .mascot-brows {top:34px!important;left:31px!important;font-size:12px!important;}
+}
+@media(prefers-reduced-motion:reduce) {
+ .mascot-dock .dock-mascot {animation:none!important;left:auto!important;right:18px!important;top:110px!important;}
+}
+
 </style>
 </head>
 <body>
