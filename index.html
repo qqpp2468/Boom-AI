@@ -350,7 +350,13 @@ button { font: inherit; cursor: pointer; }
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><div class="logo">✳</div>boom</div>
+    <div class="brand"><div class="logo">
+  <svg viewBox="0 0 40 40" width="27" height="27" fill="none">
+    <path d="M20 3 L23 15 L36 20 L23 23 L20 37 L17 23 L4 20 L17 15 Z"
+      fill="white"/>
+    <circle cx="20" cy="20" r="3" fill="#9A8AFF"/>
+  </svg>
+</div>boom</div>
     <div class="nav-label">МЕНЮ</div>
     <nav class="nav">
       <button class="active" onclick="showToast('Ты уже на главной странице')"><span class="nav-icon">⌂</span>Главная</button>
