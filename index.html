@@ -978,6 +978,110 @@ body { background:var(--bg); }
   .boom-main .chat-hint { font-size:9px; }
 }
 
+
+/* ===== BOOM LIQUID GLASS / APPLE-INSPIRED EXPERIENCE ===== */
+:root { --bg:#081a2b; --text:#f7f8ff; --muted:rgba(238,244,255,.62); --glass:rgba(255,255,255,.12); --line:rgba(255,255,255,.25); --shadow:0 24px 80px rgba(0,0,0,.2); }
+html,body { min-height:100%;background:#07192b;color:#f8faff; }
+body { overflow-x:hidden;background:linear-gradient(130deg,#07192b,#132b48 45%,#102b39); }
+body::before,body::after { content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;filter:blur(42px);opacity:.82; }
+body::before {
+ background:
+ radial-gradient(ellipse at 18% 24%,rgba(62,202,220,.48),transparent 30%),
+ radial-gradient(ellipse at 75% 22%,rgba(137,103,255,.45),transparent 33%),
+ radial-gradient(ellipse at 62% 78%,rgba(40,160,190,.5),transparent 32%),
+ radial-gradient(ellipse at 12% 82%,rgba(68,111,225,.42),transparent 30%);
+ animation:underwaterDrift 19s ease-in-out infinite alternate;
+}
+body::after {
+ inset:-45%;opacity:.45;filter:blur(55px);
+ background:conic-gradient(from 20deg at 50% 50%,transparent 0deg,rgba(74,203,220,.25) 65deg,transparent 125deg,rgba(151,115,255,.28) 205deg,transparent 285deg);
+ animation:underwaterRotate 34s linear infinite;
+}
+@keyframes underwaterDrift { 0%{transform:translate3d(-3%,1%,0) scale(1)}100%{transform:translate3d(4%,-3%,0) scale(1.12)} }
+@keyframes underwaterRotate { to{transform:rotate(360deg)} }
+.boom-app { background:transparent; }
+.boom-sidebar { background:rgba(5,18,33,.28)!important;border-color:rgba(255,255,255,.13)!important;backdrop-filter:blur(34px) saturate(170%)!important;-webkit-backdrop-filter:blur(34px) saturate(170%)!important; }
+.boom-sidebar .brand,.boom-sidebar .profile strong,.chat-list-item,.new-chat-button,.sidebar-tool { color:#f7f8ff!important; }
+.boom-sidebar .profile { border-color:rgba(255,255,255,.15)!important; }
+.boom-sidebar .profile small,.chat-list-title { color:rgba(240,246,255,.52)!important; }
+.new-chat-button,.sidebar-tool,.chat-list-item,.glass-button,.prompt-grid button,.boom-composer,.composer-voice,.send {
+ border:1px solid rgba(255,255,255,.2)!important;
+ background:rgba(255,255,255,.085)!important;
+ color:#f8faff!important;
+ backdrop-filter:blur(22px) saturate(165%);
+ -webkit-backdrop-filter:blur(22px) saturate(165%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 8px 26px rgba(0,0,0,.08);
+}
+.new-chat-button:hover,.chat-list-item:hover,.chat-list-item.active,.glass-button:hover,.prompt-grid button:hover { background:rgba(255,255,255,.17)!important; }
+.boom-main { background:transparent; }
+.boom-topbar { border-color:rgba(255,255,255,.13)!important; }
+.top-note,.model-pill,.welcome-panel>p,.prompt-grid button small,.chat-hint { color:rgba(240,246,255,.62)!important; }
+.model-pill { border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.07); }
+.welcome-panel h1 { color:#fff;letter-spacing:-1.7px;font-weight:600; }
+.welcome-kicker { color:rgba(213,218,255,.75)!important;letter-spacing:2.4px; }
+.welcome-mascot-wrap { height:132px;display:grid;place-items:center;margin:0 auto 13px; }
+.welcome-mascot { width:104px;height:112px;border-radius:58% 42% 56% 44% / 66% 64% 36% 34%;position:relative;
+ background:
+ radial-gradient(ellipse at 31% 19%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.55) 7%,transparent 27%),
+ radial-gradient(ellipse at 70% 78%,rgba(40,90,170,.62),transparent 48%),
+ linear-gradient(135deg,rgba(175,245,255,.88),rgba(145,131,255,.68) 52%,rgba(65,205,220,.65));
+ border:1px solid rgba(255,255,255,.58);
+ box-shadow:inset -13px -17px 26px rgba(30,60,130,.32),inset 8px 9px 22px rgba(255,255,255,.62),0 0 44px rgba(120,195,255,.38);
+ animation:liquidFloat 5.2s ease-in-out infinite,liquidMorph 9s ease-in-out infinite;
+}
+@keyframes liquidFloat { 0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-13px) rotate(5deg)} }
+@keyframes liquidMorph { 0%,100%{border-radius:58% 42% 56% 44% / 66% 64% 36% 34%}50%{border-radius:43% 57% 45% 55% / 54% 46% 54% 46%} }
+.welcome-mascot .mascot-shine { width:43px;height:17px;top:17px;left:18px;background:rgba(255,255,255,.9);filter:blur(6px); }
+.welcome-mascot .mascot-face { top:49px;left:31px;gap:22px; }
+.welcome-mascot .mascot-face span { width:6px;height:9px;background:rgba(31,59,103,.8); }
+.welcome-mascot .mascot-smile { top:66px;left:46px;width:13px;border-color:rgba(31,59,103,.8); }
+.welcome-mascot .mascot-star { right:-14px;top:0; }
+.prompt-grid button { border-radius:19px;text-align:left; }
+.prompt-grid button b { color:#fff; }
+.conversation { scrollbar-color:rgba(255,255,255,.24) transparent; }
+.message-content { color:#f8faff!important; }
+.message-row.user .message-content { background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px); }
+.message-avatar { background:linear-gradient(145deg,rgba(196,244,255,.95),rgba(139,133,255,.8));color:#17304e;box-shadow:0 0 24px rgba(125,190,255,.25); }
+.boom-composer { border-radius:27px!important;background:rgba(255,255,255,.11)!important; }
+.boom-composer textarea { color:#fff!important; }
+.boom-composer textarea::placeholder { color:rgba(240,246,255,.5)!important; }
+.composer-voice { width:38px;height:38px;flex:0 0 38px;border-radius:50%;font-size:20px; }
+.send { border-radius:50%!important;width:38px;height:38px;flex:0 0 38px;background:rgba(255,255,255,.88)!important;color:#17304e!important;font-size:20px; }
+.send:disabled { opacity:.45; }
+.liquid-card { background:rgba(255,255,255,.13)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important;backdrop-filter:blur(35px) saturate(170%)!important;-webkit-backdrop-filter:blur(35px) saturate(170%)!important;box-shadow:0 30px 100px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.28)!important; }
+.onboarding,.intro-screen { background:rgba(3,14,28,.26)!important;backdrop-filter:blur(25px)!important;-webkit-backdrop-filter:blur(25px)!important; }
+.onboarding-card h2,.intro-card h2 { color:#fff!important;font-weight:600;letter-spacing:-1.1px; }
+.onboarding-description,.intro-description,.onboarding-note,.intro-feature p { color:rgba(241,246,255,.68)!important; }
+.onboarding-label { color:rgba(255,255,255,.88)!important;font-weight:550; }
+.onboarding-input,.onboarding-select { color:#fff!important;background:rgba(255,255,255,.11)!important;border:1px solid rgba(255,255,255,.23)!important;border-radius:15px!important;backdrop-filter:blur(16px); }
+.onboarding-input::placeholder { color:rgba(255,255,255,.48); }
+.onboarding-select option { color:#1b2440; }
+.onboarding-input:focus,.onboarding-select:focus { border-color:rgba(255,255,255,.65)!important;box-shadow:0 0 0 3px rgba(255,255,255,.1)!important; }
+.onboarding-button,.intro-finish,.liquid-button { background:rgba(255,255,255,.19)!important;border:1px solid rgba(255,255,255,.38)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px rgba(0,0,0,.12)!important;backdrop-filter:blur(20px);border-radius:18px!important; }
+.onboarding-button span,.intro-finish span { margin-left:9px; }
+.intro-feature { background:rgba(255,255,255,.085)!important;border:1px solid rgba(255,255,255,.13);border-radius:17px; }
+.intro-feature strong { color:#fff; }
+.onboarding-logo { background:rgba(255,255,255,.17)!important;border:1px solid rgba(255,255,255,.34);box-shadow:0 0 35px rgba(144,210,255,.2)!important;backdrop-filter:blur(20px); }
+.intro-screen.is-exiting::after { width:42px;height:42px;background:radial-gradient(circle at 30% 25%,#fff,rgba(195,245,255,.9) 22%,rgba(135,148,255,.8) 58%,rgba(60,200,220,.3));box-shadow:0 0 35px 20px rgba(178,224,255,.75),0 0 110px 65px rgba(117,145,255,.55),0 0 210px 110px rgba(60,205,220,.28);animation:liquidSuction 1s cubic-bezier(.5,0,.8,.2) forwards; }
+@keyframes liquidSuction { 0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}70%{opacity:.9;transform:translate(-50%,-50%) scale(7,4)}100%{opacity:0;transform:translate(-50%,-50%) scale(28,18)} }
+.voice-screen { background:rgba(2,12,25,.48)!important;backdrop-filter:blur(30px)!important; }
+.voice-card { background:rgba(255,255,255,.13)!important;color:#fff!important;border:1px solid rgba(255,255,255,.26)!important;backdrop-filter:blur(35px)!important; }
+.voice-description,.voice-bottom-note { color:rgba(245,248,255,.65)!important; }
+.voice-control { background:rgba(255,255,255,.15)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;backdrop-filter:blur(20px); }
+.toast { background:rgba(15,27,48,.8)!important;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(20px); }
+@media(max-width:700px) {
+ .boom-sidebar { background:rgba(5,18,33,.55)!important; }
+ .boom-main { padding-top:56px; }
+ .welcome-panel { margin:auto auto 12px; }
+ .welcome-mascot-wrap { height:112px; }
+ .welcome-mascot { width:88px;height:96px; }
+ .prompt-grid button { padding:12px 10px; }
+ .boom-composer { padding:8px 9px 8px 13px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ body::before,body::after,.welcome-mascot { animation:none!important; }
+}
+
 </style>
 </head>
 <body>
@@ -1006,7 +1110,7 @@ body { background:var(--bg); }
     </header>
 
     <section class="welcome-panel" id="welcomePanel">
-      <div class="welcome-symbol">✳</div>
+      <div class="welcome-mascot-wrap"><div class="boom-mascot welcome-mascot"><div class="mascot-shine"></div><div class="mascot-face"><span></span><span></span></div><div class="mascot-smile"></div><div class="mascot-star">✦</div></div></div>
       <div class="welcome-kicker">ТВОЙ ЛИЧНЫЙ ИИ</div>
       <h1 id="welcomeTitle">Привет! Чем займёмся?</h1>
       <p>Спроси о чём угодно, попроси объяснить сложное или просто начни разговор.</p>
@@ -1023,7 +1127,7 @@ body { background:var(--bg); }
     <div class="composer-wrap">
       <div class="chat-input boom-composer">
         <textarea id="message" rows="1" placeholder="Напиши сообщение Boom..." onkeydown="handleComposerKey(event)" aria-label="Сообщение"></textarea>
-        <button class="send" onclick="sendMessage()" aria-label="Отправить сообщение">↑</button>
+        <button class="composer-voice" onclick="openVoice()" aria-label="Голосовой ввод" title="Голосовой ввод">⌁</button><button class="send" onclick="sendMessage()" aria-label="Отправить сообщение">↑</button>
       </div>
       <div class="chat-hint">Boom может ошибаться. Важную информацию лучше перепроверять.</div>
     </div>
@@ -1062,119 +1166,23 @@ body { background:var(--bg); }
 <!-- ===== BOOM ONBOARDING SCREEN ===== -->
 
 <div class="onboarding" id="onboarding">
-  <div class="onboarding-card">
-
+  <div class="onboarding-card liquid-card">
     <div class="onboarding-logo">✳</div>
-
-    <h2>Давай знакомиться!</h2>
-
-    <p class="onboarding-description">
-      Я Boom — твой личный ИИ-помощник.
-      Давай немного настроим меня, чтобы нам было комфортно общаться.
-    </p>
-
-    <label class="onboarding-label" for="userName">
-      Как тебя зовут?
-    </label>
-
-    <input
-      class="onboarding-input"
-      id="userName"
-      placeholder="Например, Алексей"
-      maxlength="30"
-    >
-
-    <label class="onboarding-label" for="userAddress">
-      Как мне к тебе обращаться?
-    </label>
-
-    <input
-      class="onboarding-input"
-      id="userAddress"
-      placeholder="Например, Лёша, Алекс, дружище..."
-      maxlength="30"
-    >
-
-    <label class="onboarding-label" for="botTone">
-      Какой характер мне выбрать?
-    </label>
-
+    <p class="welcome-kicker">BOOM · ЛИЧНЫЙ ИИ</p>
+    <h2>Привет. Давай знакомиться.</h2>
+    <p class="onboarding-description">Я буду рядом, чтобы помогать, объяснять и придумывать новое.</p>
+    <label class="onboarding-label" for="userName">Как тебя зовут?</label>
+    <input class="onboarding-input" id="userName" placeholder="Твоё имя" maxlength="30" autocomplete="given-name">
+    <label class="onboarding-label" for="botTone">В каком стиле мне отвечать?</label>
     <select class="onboarding-select" id="botTone">
-      <option value="friendly">😊 Дружелюбный и общительный</option>
-      <option value="calm">🧘 Спокойный и рассудительный</option>
-      <option value="cute">🥰 Милый и заботливый</option>
-      <option value="sarcastic">😏 С сарказмом и шутками</option>
-      <option value="serious">🎓 Серьёзный и деловой</option>
-      <option value="bold">🔥 Дерзкий и прямолинейный</option>
+      <option value="friendly">Дружелюбно и естественно</option>
+      <option value="calm">Спокойно и мягко</option>
+      <option value="serious">Кратко и по делу</option>
+      <option value="cute">Тепло и заботливо</option>
+      <option value="sarcastic">С юмором и характером</option>
     </select>
-
-    <label class="onboarding-label" for="botDetail">
-      Как мне объяснять информацию?
-    </label>
-
-    <select class="onboarding-select" id="botDetail">
-      <option value="simple">Просто и понятно</option>
-      <option value="balanced">Средне, с подробностями</option>
-      <option value="deep">Максимально подробно и технически</option>
-    </select>
-
-    <label class="onboarding-label" for="botHumor">
-      А как насчёт юмора?
-    </label>
-
-    <select class="onboarding-select" id="botHumor">
-      <option value="often">Побольше шуток</option>
-      <option value="sometimes" selected>Иногда, по ситуации</option>
-      <option value="never">Лучше без шуток</option>
-    </select>
-
-    <label class="onboarding-label">
-      Что тебе интересно?
-    </label>
-
-    <div class="onboarding-options">
-
-      <label class="onboarding-option">
-        <input type="checkbox" name="interest" value="Учёба и знания">
-        📚 Учёба
-      </label>
-
-      <label class="onboarding-option">
-        <input type="checkbox" name="interest" value="Технологии и техника">
-        💻 Технологии
-      </label><label class="onboarding-option">
-        <input type="checkbox" name="interest" value="Творчество и идеи">
-        🎨 Творчество
-      </label>
-
-      <label class="onboarding-option">
-        <input type="checkbox" name="interest" value="Планы и продуктивность">
-        📅 Продуктивность
-      </label>
-
-      <label class="onboarding-option">
-        <input type="checkbox" name="interest" value="Игры и развлечения">
-        🎮 Игры
-      </label>
-
-      <label class="onboarding-option">
-        <input type="checkbox" name="interest" value="Путешествия и мир">
-        🌍 Путешествия
-      </label>
-
-    </div>
-
-    <button
-      class="onboarding-button"
-      onclick="finishOnboarding()"
-    >
-      Начать пользоваться Boom ✨
-    </button>
-
-    <div class="onboarding-note">
-      Настройки сохраняются в этом браузере.
-    </div>
-
+    <button class="onboarding-button liquid-button" onclick="finishOnboarding()">Продолжить <span>→</span></button>
+    <div class="onboarding-note">Имя и стиль можно будет изменить позже.</div>
   </div>
 </div>
 
@@ -1182,60 +1190,20 @@ body { background:var(--bg); }
   <!-- ===== BOOM INTRODUCTION ===== -->
 
 <div class="intro-screen" id="introScreen">
-  <div class="intro-card">
-
+  <div class="intro-card liquid-card">
     <div class="onboarding-logo">✳</div>
-
-    <h2>Приятно познакомиться! ✨</h2>
-
-    <p class="intro-description">
-      Теперь немного расскажу, что мы сможем делать вместе.
-    </p>
-
+    <p class="welcome-kicker">РАД ЗНАКОМСТВУ</p>
+    <h2>Вот что мы можем вместе</h2>
+    <p class="intro-description">Не просто ответы — помощник для твоих идей и повседневных задач.</p>
     <div class="intro-grid">
-
-      <div class="intro-feature">
-        <div class="intro-feature-icon">💬</div>
-        <strong>Общение</strong>
-        <p>Отвечать на вопросы, обсуждать идеи и просто разговаривать.</p>
-      </div>
-
-      <div class="intro-feature">
-        <div class="intro-feature-icon">🧠</div>
-        <strong>Обучение</strong>
-        <p>Объяснять сложные темы простым и понятным языком.</p>
-      </div>
-
-      <div class="intro-feature">
-        <div class="intro-feature-icon">💡</div>
-        <strong>Идеи</strong>
-        <p>Помогать придумывать проекты, решения и новые задумки.</p>
-      </div>
-
-      <div class="intro-feature">
-        <div class="intro-feature-icon">📅</div>
-        <strong>Планирование</strong>
-        <p>Составлять планы, организовывать дела и достигать целей.</p>
-      </div>
-
-      <div class="intro-feature">
-        <div class="intro-feature-icon">💻</div>
-        <strong>Технологии</strong>
-        <p>Разбираться в компьютерах, программировании и технике.</p>
-      </div>
-
-      <div class="intro-feature">
-        <div class="intro-feature-icon">🌍</div>
-        <strong>Рекомендации</strong>
-        <p>Подбирать интересные занятия и полезную информацию.</p>
-      </div>
-
+      <div class="intro-feature"><div class="intro-feature-icon">◌</div><strong>Общаться</strong><p>Обсуждать любые темы и поддерживать разговор.</p></div>
+      <div class="intro-feature"><div class="intro-feature-icon">⌘</div><strong>Разбираться</strong><p>Объяснять сложное простым и понятным языком.</p></div>
+      <div class="intro-feature"><div class="intro-feature-icon">✧</div><strong>Создавать</strong><p>Придумывать идеи, тексты и проекты.</p></div>
+      <div class="intro-feature"><div class="intro-feature-icon">◷</div><strong>Планировать</strong><p>Помогать организовать дела и цели.</p></div>
+      <div class="intro-feature"><div class="intro-feature-icon">◎</div><strong>Говорить</strong><p>Использовать голосовой ввод, когда удобно.</p></div>
+      <div class="intro-feature"><div class="intro-feature-icon">⌕</div><strong>Узнавать</strong><p>Находить объяснения и новые знания.</p></div>
     </div>
-
-    <button class="intro-finish" onclick="finishIntroduction()">
-      Начать пользоваться Boom ✨
-    </button>
-
+    <button class="intro-finish liquid-button" onclick="finishIntroduction()">Добро пожаловать <span>→</span></button>
   </div>
 </div>
 
@@ -1416,30 +1384,19 @@ async function sendMessage() {
 // ===== BOOM USER PROFILE =====
 function finishOnboarding() {
   const name = document.getElementById('userName').value.trim();
-  const address = document.getElementById('userAddress').value.trim();
-
   if (!name) {
     alert('Напиши, пожалуйста, своё имя 😊');
     document.getElementById('userName').focus();
     return;
   }
-
-  const interests = Array.from(
-    document.querySelectorAll('input[name="interest"]:checked')
-  ).map(item => item.value);
-
   const profile = {
-    name: name,
-    address: address || name,
-    tone: document.getElementById('botTone').value,
-    detail: document.getElementById('botDetail').value,
-    humor: document.getElementById('botHumor').value,
-    interests: interests,completed: true
+    name:name,
+    address:name,
+    tone:document.getElementById('botTone').value,
+    completed:true
   };
-
   localStorage.setItem('boomProfile', JSON.stringify(profile));
   applyBoomProfile(profile);
-
   document.getElementById('onboarding').classList.remove('visible');
   document.getElementById('introScreen').classList.add('visible');
 }
@@ -1521,7 +1478,7 @@ function closeVoice(){
   screen.setAttribute('aria-hidden','true');
 }
 function repeatVoiceHelp(){
-  document.getElementById('voiceDescription').textContent='Сейчас доступен экран голосового режима и распознавание речи в совместимых браузерах. Чтобы Бум отвечал голосом, позже подключим ИИ и синтез речи.';
+  document.getElementById('voiceDescription').textContent='Нажми на микрофон и произнеси сообщение. Распознанный текст появится в поле чата.';
 }
 function toggleVoiceMic(){
   if(boomListening){stopVoiceRecognition();return;}
@@ -1551,7 +1508,9 @@ function startVoiceRecognition(){
       for(let i=event.resultIndex;i<event.results.length;i++){transcript+=event.results[i][0].transcript;}
       document.getElementById('voiceDescription').textContent=transcript||'Слушаю…';
       if(event.results[event.results.length-1].isFinal&&transcript.trim()){
-        document.getElementById('voiceStatus').textContent='Я услышал';document.getElementById('voiceDescription').textContent='«'+transcript.trim()+'» — пока я только распознаю речь. Подключение ИИ будет следующим этапом.';
+        document.getElementById('voiceStatus').textContent='Я услышал';document.getElementById('voiceDescription').textContent='«'+transcript.trim()+'»';
+        const composerInput=document.getElementById('message');
+        if(composerInput){composerInput.value=transcript.trim();composerInput.dispatchEvent(new Event('input'));}
       }
     };
     boomRecognition.onerror=(event)=>{
