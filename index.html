@@ -161,6 +161,76 @@ button { font: inherit; cursor: pointer; }
   display:grid; place-items:center;
   color:white; font-size:65px;
   animation:float 5s ease-in-out infinite;
+}.boom-mascot {
+  position: relative;
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 23%, #ffffff 0%, #e8e2ff 12%, transparent 35%),
+    radial-gradient(circle at 70% 75%, #7160d9, #a99afa 55%, #ded7ff 85%);
+  box-shadow:
+    inset -15px -18px 30px #6555bf55,
+    inset 8px 8px 20px #ffffffaa,
+    0 15px 40px #8877ed55;
+  animation: mascotFloat 4s ease-in-out infinite;
+}
+
+.mascot-shine {
+  position: absolute;
+  width: 45px;
+  height: 18px;
+  background: #ffffff99;
+  filter: blur(9px);
+  border-radius: 50%;
+  top: 20px;
+  left: 25px;
+  transform: rotate(-35deg);
+}
+
+.mascot-face {
+  position: absolute;
+  display: flex;
+  gap: 29px;
+  top: 59px;
+  left: 43px;
+}
+
+.mascot-face span {
+  width: 9px;
+  height: 13px;
+  background: #554c94;
+  border-radius: 50%;
+}
+
+.mascot-smile {
+  position: absolute;
+  width: 18px;
+  height: 9px;
+  border-bottom: 2px solid #554c94;
+  border-radius: 50%;
+  top: 79px;
+  left: 64px;
+}
+
+.mascot-star {
+  position: absolute;
+  right: -9px;
+  top: 4px;
+  color: #fff;
+  font-size: 30px;
+  text-shadow: 0 0 15px #fff, 0 0 25px #a18bff;
+  animation: starPulse 2s ease-in-out infinite;
+}
+
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12px) rotate(4deg); }
+}
+
+@keyframes starPulse {
+  0%, 100% { transform: scale(1); opacity: .8; }
+  50% { transform: scale(1.25); opacity: 1; }
 }
 @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
 
@@ -312,7 +382,17 @@ button { font: inherit; cursor: pointer; }
         <h1>Привет! Я Boom.</h1>
         <p>Твой личный ИИ-помощник. Давай узнавать новое, придумывать идеи и воплощать задуманное вместе.</p>
       </div>
-      <div class="orb">✳</div>
+      <div class="orb">
+  <div class="boom-mascot">
+    <div class="mascot-shine"></div>
+    <div class="mascot-face">
+      <span></span>
+      <span></span>
+    </div>
+    <div class="mascot-smile"></div>
+    <div class="mascot-star">✦</div>
+  </div>
+</div>
     </section>
 
     <section class="section">
