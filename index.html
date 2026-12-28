@@ -3,453 +3,409 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Demysh AI</title>
+<meta name="theme-color" content="#f7f8fc">
+<title>Boom — твой личный ИИ</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-* { box-sizing: border-box; }
-
 :root {
-  --bg: #090a10;
-  --text: #f5f5fb;
-  --muted: #85899c;
-  --line: rgba(255,255,255,.08);
+  --bg: #f7f8fc;
+  --text: #20212b;
+  --muted: #898b9b;
+  --purple: #8174ee;
+  --glass: rgba(255,255,255,.66);
+  --line: rgba(255,255,255,.85);
+  --shadow: 0 12px 40px rgba(68,65,120,.08);
 }
-
+* { box-sizing: border-box; }
 body {
   margin: 0;
-  background: radial-gradient(ellipse at 50% 0%, #27204b 0%, transparent 42%), #090a10;
+  background:
+    radial-gradient(ellipse at 75% 0%, #e8e4ff 0, transparent 38%),
+    radial-gradient(ellipse at 5% 80%, #e3f2ff 0, transparent 35%),
+    var(--bg);
   color: var(--text);
-  font-family: Inter, Arial, sans-serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
 }
-
+button { font: inherit; cursor: pointer; }
 .app { display: flex; min-height: 100vh; }
 
+/* Sidebar */
 .sidebar {
-  width: 250px;
-  padding: 25px 18px;
-  background: rgba(12,13,21,.85);
-  border-right: 1px solid var(--line);
+  width: 245px;
+  padding: 27px 19px;
+  border-right: 1px solid rgba(220,220,235,.5);
+  background: rgba(255,255,255,.42);
+  backdrop-filter: blur(25px);
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
 }
-
 .brand {
   display: flex;
   align-items: center;
   gap: 11px;
-  font-size: 19px;
+  font-size: 24px;
   font-weight: 800;
-  margin-bottom: 38px;
+  letter-spacing: -1.2px;
+  margin: 0 0 42px 8px;
 }
-
 .logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
+  width: 39px;
+  height: 39px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg,#9b7aff,#5265ed);
-  box-shadow: 0 0 25px #8064ff55;
-  font-size: 19px;
-}
-
-.new-chat {
-  border: 1px solid var(--line);
-  background: #191b29;
   color: white;
-  padding: 13px;
-  border-radius: 12px;
-  text-align: left;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 23px;
+  background: linear-gradient(145deg,#a69aff,#7160e8);
+  box-shadow: 0 6px 18px #9589e866;
 }
-
-.side-label {
-  color: #777b8d;
+.nav-label {
+  color: #a2a3b0;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.5px;
-  margin: 34px 0 14px 8px;
+  padding: 0 12px;
+  margin: 0 0 12px;
 }
-
-.history {
-  color: #a4a7b6;
-  font-size: 13px;
-  padding: 11px 9px;
-  border-radius: 9px;
-}
-
-.history.active {
-  background: #202131;
-  color: white;
-}
-
-.profile {
-  margin-top: auto;
-  padding: 13px 5px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 12px;
-}
-
-.avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg,#8d73ff,#4d5ae8);
-  font-weight: 700;
-}
-
-.profile small {
-  display: block;
-  color: var(--muted);
-  margin-top: 4px;
-}
-
-.main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 100vh;
-}
-
-.topbar {
-  height: 70px;
-  padding: 0 35px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-  color: #aeb0bf;
-  font-size: 12px;
-}
-
-.status { display: flex; align-items: center; gap: 7px; }
-
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #8d78ff;
-  box-shadow: 0 0 12px #9274ff;
-}
-
-.content {
-  width: min(850px, 100%);
-  margin: auto;
-  padding: 50px 28px 25px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.welcome {
-  text-align: center;
-  margin-bottom: 40px;
-  animation: appear .7s ease;
-}
-
-.orb {
-  width: 82px;
-  height: 82px;
-  margin: 0 auto 27px;
-  border-radius: 28px;
-  background: linear-gradient(145deg,#a18aff,#5a62e8 70%,#343e9d);
-  box-shadow: 0 0 70px #7863ff45, inset 0 1px 15px #ffffff55;
-  display: grid;
-  place-items: center;
-  font-size: 35px;
-  animation: float 4s ease-in-out infinite;
-}
-
-h1 {
-  font-size: clamp(32px,5vw,47px);
-  letter-spacing: -2px;
-  margin: 0 0 14px;
-  font-weight: 800;
-}
-
-.gradient {
-  background: linear-gradient(90deg,#c3aaff,#8d9aff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.subtitle {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.suggestions {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 12px;
-  margin-bottom: 22px;
-}
-
-.suggestion {
+.nav { display: grid; gap: 7px; }
+.nav button {
+  border: 0;
+  background: transparent;
+  color: #777989;
+  border-radius: 14px;
+  padding: 12px 14px;
   text-align: left;
-  padding: 17px;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  background: rgba(24,25,39,.7);
-  color: white;
-  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   transition: .2s;
 }
-
-.suggestion:hover {
-  border-color: #8b75ff88;
-  background: #25233c;
-  transform: translateY(-2px);
+.nav button:hover, .nav button.active {
+  background: rgba(255,255,255,.82);
+  color: #7164dc;
+  box-shadow: 0 5px 18px #7770a00d;
 }
-
-.suggestion strong {
-  display: block;
-  font-size: 13px;
-  margin-bottom: 7px;
-}
-
-.suggestion span {
-  font-size: 11px;
-  color: var(--muted);
-}.chat {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.message {
-  max-width: 85%;
-  padding: 15px 18px;
-  font-size: 14px;
-  line-height: 1.65;
-  border-radius: 17px;
-  animation: appear .25s ease;
-}
-
-.bot {
-  background: #191b29;
-  border: 1px solid var(--line);
-  align-self: flex-start;
-}
-
-.user {
-  background: linear-gradient(135deg,#7162d9,#535fd2);
-  align-self: flex-end;
-}
-
-.composer {
-  border: 1px solid #44405f;
-  border-radius: 19px;
-  padding: 10px;
-  background: rgba(24,24,39,.95);
-  box-shadow: 0 10px 50px #0005, 0 0 35px #8a70ff0b;
+.nav-icon { font-size: 17px; width: 20px; text-align:center; }
+.sidebar-bottom { margin-top: auto; }
+.profile {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 12px 8px 0;
+  border-top: 1px solid #e8e8f0;
+}
+.avatar {
+  width: 35px; height: 35px; border-radius: 50%;
+  display:grid; place-items:center;
+  color:white; font-weight:700;
+  background: linear-gradient(135deg,#a8a0ff,#7c72df);
+}
+.profile strong { font-size: 12px; }
+.profile small { display:block; color:var(--muted); font-size:10px; margin-top:3px; }
+
+/* Main */
+.main { flex: 1; min-width: 0; padding: 25px 5.5%; max-width: 1500px; margin: auto; }
+.topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom: 48px;
+}
+.top-note { color:var(--muted); font-size:12px; }
+.top-actions { display:flex; gap:10px; }
+.glass-button {
+  border: 1px solid rgba(255,255,255,.95);
+  background: rgba(255,255,255,.58);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 5px 18px rgba(60,55,100,.06), inset 0 1px 1px white;
+  color: #55566a;
+  border-radius: 18px;
+  padding: 11px 16px;
   transition: .2s;
 }
+.glass-button:hover { transform: translateY(-2px); background:white; }
+.icon-button { width:42px; height:42px; padding:0; font-size:17px; }
 
-.composer:focus-within { border-color: #8d78ff; }
+.hero {
+  position:relative;
+  overflow:hidden;
+  border-radius:30px;
+  padding:42px 44px;
+  background:linear-gradient(115deg,rgba(255,255,255,.88),rgba(240,237,255,.7));
+  border:1px solid white;
+  box-shadow:var(--shadow);
+  min-height:235px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.hero-content { position:relative; z-index:2; max-width:520px; }
+.eyebrow {
+  color:#8c80e6; font-size:11px; font-weight:800;
+  letter-spacing:1.6px; text-transform:uppercase;
+}
+.hero h1 {
+  font-size:clamp(31px,4vw,48px);
+  letter-spacing:-2.4px;
+  line-height:1.1;
+  margin:15px 0 12px;
+}.hero p { color:#858597; font-size:14px; line-height:1.7; margin:0; }
+.orb {
+  width:170px; height:170px; flex-shrink:0;
+  margin-right:50px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0%,#dcd5ff 22%,#a99cf8 52%,#7969e6 78%,#c7c0ff 100%);
+  box-shadow:inset -12px -15px 35px #6555bf44,0 0 65px #9d8eff77;
+  display:grid; place-items:center;
+  color:white; font-size:65px;
+  animation:float 5s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
 
-.composer input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: white;
-  padding: 12px 8px;
-  font: inherit;
-  font-size: 14px;
+.section { margin-top:38px; }
+.section-heading {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:17px;
+}
+.section-heading h2 { font-size:19px; letter-spacing:-.6px; margin:0; }
+.section-heading span { color:var(--muted); font-size:11px; }
+.quick-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; }
+.quick-card {
+  text-align:left; border:1px solid white;
+  background:rgba(255,255,255,.67);
+  backdrop-filter:blur(15px);
+  border-radius:21px; padding:20px;
+  min-height:130px; box-shadow:0 6px 25px #7770a00a;
+  transition:.22s;
+}
+.quick-card:hover { transform:translateY(-4px); box-shadow:var(--shadow); }
+.quick-icon {
+  width:38px; height:38px; display:grid; place-items:center;
+  border-radius:13px; font-size:18px; margin-bottom:15px;
+  background:#f0edff;
+}
+.quick-card strong { display:block; font-size:13px; }
+.quick-card small { display:block; color:var(--muted); font-size:10px; margin-top:6px; }
+
+.recommend-grid { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:15px; }
+.recommend {
+  min-height:180px; border-radius:23px; padding:22px;
+  position:relative; overflow:hidden;
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 7px 25px #7770a00a;
+  transition:.2s; cursor:pointer;
+}
+.recommend:hover { transform:translateY(-4px); }
+.recommend.one { background:linear-gradient(135deg,#e7e2ff,#f7f3ff); }
+.recommend.two { background:linear-gradient(135deg,#e0f2ff,#f4faff); }
+.recommend.three { background:linear-gradient(135deg,#ffe9e8,#fff6f2); }
+.recommend .tag {
+  font-size:9px; font-weight:800; letter-spacing:1px;
+  color:#8b7ee0; text-transform:uppercase;
+}
+.recommend h3 { font-size:19px; line-height:1.25; max-width:190px; margin:13px 0 8px; letter-spacing:-.6px; }
+.recommend p { color:#88899a; font-size:11px; line-height:1.5; max-width:190px; }
+.recommend .decor {
+  position:absolute; right:12px; bottom:4px;
+  font-size:75px; opacity:.55; transform:rotate(-12deg);
 }
 
-.composer input::placeholder { color: #777b90; }
-
-.icon-btn {
-  border: 0;
-  background: #292b3d;
-  color: #c6c5dc;
-  border-radius: 12px;
-  width: 43px;
-  height: 43px;
-  cursor: pointer;
-  font-size: 17px;
+.chat-box {
+  margin-top:35px;
+  background:rgba(255,255,255,.75);
+  border:1px solid white;
+  border-radius:23px;
+  padding:20px;
+  box-shadow:var(--shadow);
 }
-
+.chat-box h2 { font-size:16px; margin:0 0 14px; }
+.chat-input {
+  display:flex; gap:10px; align-items:center;
+  background:#f7f7fb; border:1px solid #ededf5;
+  border-radius:17px; padding:7px 8px 7px 16px;
+}
+.chat-input input {
+  flex:1; min-width:0; border:0; outline:0;
+  background:transparent; font:inherit; font-size:13px; color:var(--text);
+}
 .send {
-  background: linear-gradient(135deg,#9b7aff,#6465e9);
-  color: white;
-  font-size: 19px;
+  border:0; border-radius:13px; width:39px; height:39px;
+  color:white; font-size:17px;
+  background:linear-gradient(135deg,#a095ff,#7568e4);
+  box-shadow:0 5px 13px #8d81e955;
 }
-
-.footer {
-  text-align: center;
-  color: #666a7c;
-  font-size: 10px;
-  padding: 15px 0 0;
+.chat-hint { color:#aaaaba; font-size:10px; margin:10px 0 0 4px; }
+.toast {
+  position:fixed; bottom:25px; left:50%; transform:translate(-50%,20px);
+  background:#29283a; color:white; padding:13px 20px;
+  border-radius:14px; font-size:12px; opacity:0;
+  pointer-events:none; transition:.25s; z-index:10;
 }
+.toast.show { opacity:1; transform:translate(-50%,0); }
 
-.mobile-brand { display: none; }
-
-@keyframes float {
-  0%,100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+@media(max-width:900px) {
+  .sidebar { width:205px; }
+  .main { padding:24px 3%; }
+  .orb { margin-right:10px; width:135px; height:135px; }
+  .quick-grid { grid-template-columns:repeat(2,1fr); }
 }
-
-@keyframes appear {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media(max-width:700px) {
-  .sidebar { display: none; }
-  .topbar { height: 58px; padding: 0 18px; }
-  .mobile-brand { display: block; font-weight: 800; color: white; }
-  .content { padding: 35px 17px 18px; }
-  .suggestions { gap: 9px; }
-  .suggestion { padding: 13px; }
-  .suggestion strong { font-size: 11px; }
-  .suggestion span { font-size: 10px; }
-  .orb { width: 70px; height: 70px; font-size: 30px; }
-  .message { max-width: 92%; }
+@media(max-width:650px) {
+  .app { display:block; padding-bottom:70px; }
+  .sidebar {
+    position:fixed; z-index:5; bottom:0; left:0; right:0;
+    width:auto; height:65px; padding:7px 10px;
+    border-right:0; border-top:1px solid #eeeef4;background:rgba(255,255,255,.86);
+    backdrop-filter:blur(25px);
+  }
+  .brand,.nav-label,.sidebar-bottom { display:none; }
+  .nav { display:flex; justify-content:space-around; gap:2px; }
+  .nav button { flex:1; padding:8px 3px; justify-content:center; flex-direction:column; gap:3px; font-size:9px; }
+  .nav-icon { font-size:18px; }
+  .main { padding:20px 16px; }
+  .topbar { margin-bottom:25px; }
+  .hero { padding:28px 23px; min-height:200px; border-radius:25px; }
+  .hero h1 { font-size:33px; }
+  .hero p { font-size:12px; max-width:220px; }
+  .orb { width:85px; height:85px; margin-right:0; font-size:35px; }
+  .quick-grid { gap:9px; }
+  .quick-card { padding:15px; min-height:120px; }
+  .recommend-grid { grid-template-columns:1fr; }
+  .recommend { min-height:150px; }
+  .section { margin-top:30px; }
 }
 </style>
 </head>
 <body>
-
 <div class="app">
   <aside class="sidebar">
-    <div class="brand">
-      <div class="logo">✦</div>
-      Demysh AI
-    </div>
-
-    <button class="new-chat" onclick="newChat()">＋ &nbsp; Новый чат</button>
-
-    <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-    <div class="history active">✧ &nbsp; Новый разговор</div>
-    <div class="history">◷ &nbsp; Недавние чаты</div>
-
-    <div class="profile">
-      <div class="avatar">D</div>
-      <div>
-        <strong>Demysh</strong>
-        <small>Персональный ИИ-помощник</small>
+    <div class="brand"><div class="logo">✳</div>boom</div>
+    <div class="nav-label">МЕНЮ</div>
+    <nav class="nav">
+      <button class="active" onclick="showToast('Ты уже на главной странице')"><span class="nav-icon">⌂</span>Главная</button>
+      <button onclick="showToast('История чатов появится после подключения ИИ')"><span class="nav-icon">▤</span>Мои чаты</button>
+      <button onclick="showToast('Инструменты скоро появятся')"><span class="nav-icon">✧</span>Инструменты</button>
+      <button onclick="showToast('Коллекции скоро появятся')"><span class="nav-icon">▧</span>Коллекции</button>
+      <button onclick="showToast('Настройки скоро появятся')"><span class="nav-icon">⚙</span>Настройки</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="profile">
+        <div class="avatar">B</div>
+        <div><strong>Мой Boom</strong><small>Личный помощник</small></div>
       </div>
     </div>
   </aside>
 
   <main class="main">
     <header class="topbar">
-      <div class="mobile-brand">✦ Demysh AI</div>
-      <div class="status"><span class="dot"></span> Персональный помощник</div>
-      <div>Тестовая версия</div>
+      <div class="top-note" id="dateText">Твой личный ИИ-помощник</div>
+      <div class="top-actions">
+        <button class="glass-button icon-button" onclick="showToast('Уведомлений пока нет')">♧</button>
+        <button class="glass-button" onclick="showToast('Настройки скоро появятся')">Настройки</button>
+      </div>
     </header>
 
-    <section class="content">
-      <div class="welcome" id="welcome">
-        <div class="orb">✦</div>
-        <h1>Привет, я <span class="gradient">Demysh.</span></h1>
-        <div class="subtitle">
-          Твой персональный ИИ-помощник.<br>
-          Чем займёмся сегодня?
+    <section class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">ТВОЙ МИР. ТВОИ ИДЕИ.</div>
+        <h1>Привет! Я Boom.</h1>
+        <p>Твой личный ИИ-помощник. Давай узнавать новое, придумывать идеи и воплощать задуманное вместе.</p>
+      </div>
+      <div class="orb">✳</div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2>С чего начнём?</h2>
+        <span>Быстрый доступ</span>
+      </div>
+      <div class="quick-grid">
+        <button class="quick-card" onclick="fillChat('Помоги придумать интересную идею')">
+          <div class="quick-icon">💡</div>
+          <strong>Придумать идею</strong>
+          <small>Найти вдохновение</small>
+        </button>
+        <button class="quick-card" onclick="fillChat('Объясни мне сложную тему простыми словами')">
+          <div class="quick-icon">🧠</div>
+          <strong>Объяснить просто</strong>
+          <small>Разобраться в новом</small>
+        </button>
+        <button class="quick-card" onclick="fillChat('Помоги составить план на день')">
+          <div class="quick-icon">✦</div>
+          <strong>План на день</strong>
+          <small>Навести порядок в делах</small>
+        </button>
+        <button class="quick-card" onclick="fillChat('Мне нужно немного вдохновения')">
+          <div class="quick-icon">🌈</div>
+          <strong>Вдохновение</strong>
+          <small>Посмотреть на вещи иначе</small>
+        </button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2>Подборки для тебя</h2>
+        <span>Открой что-нибудь новое</span>
+      </div>
+      <div class="recommend-grid"><div class="recommend one" onclick="fillChat('Предложи мне необычные проекты, которые можно сделать самостоятельно')">
+          <div class="tag">ИДЕИ И ТВОРЧЕСТВО</div>
+          <h3>Идеи, которые хочется воплотить</h3>
+          <p>От маленьких экспериментов до больших проектов.</p>
+          <div class="decor">✧</div>
+        </div>
+        <div class="recommend two" onclick="fillChat('Расскажи мне пять удивительных фактов')">
+          <div class="tag">ЛЮБОПЫТСТВО</div>
+          <h3>Узнать что-то новое</h3>
+          <p>Интересные факты и открытия каждый день.</p>
+          <div class="decor">◈</div>
+        </div>
+        <div class="recommend three" onclick="fillChat('Помоги мне стать продуктивнее')">
+          <div class="tag">ПРОДУКТИВНОСТЬ</div>
+          <h3>Больше успевать</h3>
+          <p>Планы, привычки и полезные инструменты.</p>
+          <div class="decor">☼</div>
         </div>
       </div>
+    </section>
 
-      <div class="chat" id="chat"></div>
-
-      <div class="suggestions" id="suggestions">
-        <button class="suggestion" onclick="suggest('Помоги придумать интересную идею')">
-          <strong>✧ &nbsp; Придумать идею</strong>
-          <span>Исследуем что-нибудь новое</span>
-        </button>
-        <button class="suggestion" onclick="suggest('Объясни мне сложную тему простыми словами')">
-          <strong>◈ &nbsp; Узнать новое</strong>
-          <span>Объясни сложное простыми словами</span>
-        </button>
-        <button class="suggestion" onclick="suggest('Помоги спланировать мой день')">
-          <strong>◷ &nbsp; Планирование</strong>
-          <span>Навести порядок в делах</span>
-        </button>
-        <button class="suggestion" onclick="suggest('Предложи что-нибудь интересное и творческое')">
-          <strong>✦ &nbsp; Вдохновение</strong><span>Найти свежие идеи</span>
-        </button>
+    <section class="chat-box">
+      <h2>Спросить у Boom</h2>
+      <div class="chat-input">
+        <input id="message" type="text" placeholder="Напиши, что у тебя на уме..." onkeydown="if(event.key==='Enter')sendMessage()">
+        <button class="send" onclick="sendMessage()">↑</button>
       </div>
-
-      <div class="composer">
-        <button class="icon-btn" id="mic" title="Голосовой ввод">⌁</button>
-        <input id="input" placeholder="Напиши сообщение..." autocomplete="off">
-        <button class="icon-btn send" onclick="sendMessage()">↑</button>
-      </div>
-
-      <div class="footer">Demysh AI · Твоё пространство для идей</div>
+      <div class="chat-hint">Пока это демонстрационный интерфейс. Настоящий ИИ подключим следующим этапом.</div>
     </section>
   </main>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-const input = document.getElementById('input');
-const chat = document.getElementById('chat');
-const welcome = document.getElementById('welcome');
-const suggestions = document.getElementById('suggestions');
-
-function addMessage(text, type) {
-  const el = document.createElement('div');
-  el.className = 'message ' + type;
-  el.textContent = text;
-  chat.appendChild(el);
+let toastTimer;
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
 }
-
+function fillChat(text) {
+  document.getElementById('message').value = text;
+  document.getElementById('message').focus();
+}
 function sendMessage() {
-  const text = input.value.trim();
-  if (!text) return;
-
-  welcome.style.display = 'none';
-  suggestions.style.display = 'none';
-
-  addMessage(text, 'user');
-  input.value = '';
-
-  addMessage(
-    'Я пока подключаюсь к своей нейросети. Совсем скоро смогу понимать твои сообщения и отвечать на них!',
-    'bot'
-  );
-}
-
-function suggest(text) {
-  input.value = text;
-  sendMessage();
-}
-
-function newChat() {
-  chat.innerHTML = '';
-  welcome.style.display = '';
-  suggestions.style.display = '';
+  const input = document.getElementById('message');
+  const message = input.value.trim();
+  if (!message) return;
+  showToast('Boom пока учится отвечать. Подключение ИИ — следующий этап!');
   input.value = '';
 }
-
-input.addEventListener('keydown', e => {
-  if (e.key === 'Enter') sendMessage();
-});
-
-document.getElementById('mic').addEventListener('click', () => {
-  alert('Голосовое управление скоро появится!');
-});
+const date = new Date();
+document.getElementById('dateText').textContent =
+  date.toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'});
 </script>
-
 </body>
 </html>
