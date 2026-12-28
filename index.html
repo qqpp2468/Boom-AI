@@ -871,27 +871,124 @@ button { font: inherit; cursor: pointer; }
 @media(max-width:480px){.voice-card{min-height:520px;padding:22px 10px}.voice-mascot{width:150px;height:150px}}
 /* ===== END BOOM VOICE ===== */
 
+
+/* ===== BOOM CHAT EXPERIENCE ===== */
+body { background:var(--bg); }
+.boom-app { min-height:100dvh; height:100dvh; overflow:hidden; }
+.boom-sidebar {
+  width:276px; padding:22px 15px 14px; background:#f4f4f5;
+  border-right:1px solid rgba(30,30,35,.07); backdrop-filter:none;
+}
+@media (prefers-color-scheme:dark) {
+  .boom-sidebar { background:#171719; border-color:rgba(255,255,255,.07); }
+}
+.boom-sidebar .brand { margin:0 0 25px 7px; font-size:23px; color:var(--text); }
+.boom-sidebar .logo { width:34px;height:34px;border-radius:11px;font-size:20px; }
+.new-chat-button {
+  width:100%; display:flex;align-items:center;gap:11px;padding:12px 14px;
+  border:1px solid rgba(120,105,225,.2);border-radius:13px;
+  background:rgba(130,115,230,.09);color:var(--text);font-size:13px;font-weight:600;
+  text-align:left;transition:.18s;
+}
+.new-chat-button:hover { background:rgba(130,115,230,.16); }
+.new-chat-button span { font-size:19px;color:#8778e8; }
+.chat-list-title { margin:28px 10px 10px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.2px; }
+.chat-list { display:flex;flex-direction:column;gap:4px;overflow:auto; }
+.chat-list-item {
+  border:0;background:transparent;color:var(--text);text-align:left;
+  padding:10px 11px;border-radius:10px;font-size:12px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;opacity:.78;
+}
+.chat-list-item:hover,.chat-list-item.active { background:rgba(130,115,230,.12);opacity:1; }
+.sidebar-tool { width:100%;border:0;background:transparent;color:var(--muted);text-align:left;padding:12px 10px;font-size:12px;border-radius:10px;margin-bottom:10px; }
+.sidebar-tool:hover { background:rgba(130,115,230,.1);color:var(--text); }
+.boom-sidebar .profile { border-color:rgba(120,120,140,.18); }
+.boom-main { max-width:none;width:100%;height:100dvh;padding:0 34px 20px;display:flex;flex-direction:column;position:relative; }
+.boom-topbar { flex:0 0 auto;min-height:62px;margin:0 -4px 0;padding:10px 4px;border-bottom:1px solid rgba(120,120,140,.12); }
+.model-pill { display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;padding:8px 11px;border:1px solid rgba(120,120,140,.16);border-radius:30px; }
+.model-pill span { width:7px;height:7px;border-radius:50%;background:#32b879;box-shadow:0 0 0 3px rgba(50,184,121,.12); }
+.welcome-panel {
+  width:min(760px,100%);margin:auto auto 22px;text-align:center;padding:25px 10px 10px;
+}
+.welcome-symbol {
+  width:52px;height:52px;margin:0 auto 20px;border-radius:18px;display:grid;place-items:center;
+  color:white;font-size:27px;background:linear-gradient(145deg,#a69aff,#7160e8);
+  box-shadow:0 9px 28px rgba(125,110,225,.25);
+}
+.welcome-kicker { color:#8b7ce4;font-size:10px;font-weight:800;letter-spacing:2px; }
+.welcome-panel h1 { font-size:clamp(27px,4vw,39px);letter-spacing:-1.5px;margin:12px 0 9px;color:var(--text); }
+.welcome-panel>p { color:var(--muted);font-size:13px;line-height:1.65;margin:0 auto 26px;max-width:470px; }
+.prompt-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px;margin:0 auto; }
+.prompt-grid button {
+  text-align:left;display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;
+  column-gap:10px;align-items:center;padding:13px 14px;border:1px solid rgba(130,120,170,.16);
+  border-radius:14px;background:rgba(255,255,255,.55);color:var(--text);transition:.18s;
+}
+@media (prefers-color-scheme:dark) { .prompt-grid button { background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09); } }
+.prompt-grid button:hover { border-color:rgba(130,115,230,.45);transform:translateY(-1px); }
+.prompt-grid button span { grid-row:1/3;font-size:19px;color:#9283ed; }
+.prompt-grid button b { font-size:11px;font-weight:650; }
+.prompt-grid button small { font-size:10px;color:var(--muted);margin-top:3px; }
+.conversation { width:min(790px,100%);margin:0 auto;flex:1;overflow-y:auto;padding:20px 8px 24px;display:flex;flex-direction:column;gap:23px;scroll-behavior:smooth; }
+.message-row { display:flex;gap:12px;align-items:flex-start;width:100%; }
+.message-row.user { justify-content:flex-end; }
+.message-avatar { width:29px;height:29px;flex:0 0 29px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#a69aff,#7160e8);color:white;font-size:15px; }
+.message-content { max-width:min(82%,680px);font-size:14px;line-height:1.75;color:var(--text);overflow-wrap:anywhere;white-space:pre-wrap; }
+.message-row.user .message-content { background:rgba(130,115,230,.13);padding:10px 14px;border-radius:18px 18px 5px 18px; }
+.message-row.assistant .message-content { padding:2px 0; }
+.message-content.pending { color:var(--muted); }
+.message-actions { display:flex;gap:8px;margin-top:8px; }
+.message-actions button { border:0;background:transparent;color:var(--muted);font-size:11px;padding:4px 6px;border-radius:6px; }
+.message-actions button:hover { background:rgba(130,115,230,.1);color:var(--text); }
+.composer-wrap { width:min(790px,100%);margin:0 auto;flex:0 0 auto;padding-top:10px; }
+.boom-composer { align-items:flex-end;padding:10px 11px 10px 17px;border-radius:23px;background:var(--glass);border:1px solid rgba(130,120,170,.24);box-shadow:0 8px 30px rgba(40,35,80,.08); }
+.boom-composer:focus-within { border-color:rgba(130,115,230,.55);box-shadow:0 0 0 3px rgba(130,115,230,.08),0 8px 30px rgba(40,35,80,.08); }
+.boom-composer textarea { flex:1;min-width:0;max-height:160px;resize:none;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px;line-height:1.5;padding:7px 0; }
+.boom-composer textarea::placeholder { color:var(--muted); }
+.boom-composer .send { width:38px;height:38px;flex:0 0 38px;border-radius:50%;font-size:21px; }
+.boom-composer .send:disabled { opacity:.45;cursor:wait; }
+.boom-main .chat-hint { text-align:center;font-size:10px;margin:9px 0 0;color:var(--muted); }
+.toast { z-index:10001; }
+@media(max-width:700px) {
+  .boom-app { display:block;padding:0;height:100dvh; }
+  .boom-sidebar { position:fixed;top:0;bottom:auto;left:0;right:0;width:auto;height:56px;padding:8px 13px;z-index:20;display:flex;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid rgba(120,120,140,.14); }
+  .boom-sidebar .brand { margin:0;font-size:20px; }
+  .boom-sidebar .logo { width:31px;height:31px; }
+  .new-chat-button { margin-left:auto;width:auto;padding:8px 12px;font-size:11px; }
+  .new-chat-button span { font-size:16px; }
+  .chat-list-title,.chat-list,.sidebar-bottom { display:none; }
+  .boom-main { height:100dvh;padding:56px 13px 12px; }
+  .boom-topbar { min-height:48px;margin:0;padding:5px 0; }
+  .boom-topbar .top-note { font-size:10px; }
+  .model-pill { font-size:9px;padding:6px 8px; }
+  .boom-topbar .icon-button { width:34px;height:34px; }
+  .welcome-panel { margin:auto auto 12px;padding:18px 0 6px; }
+  .welcome-symbol { width:44px;height:44px;margin-bottom:14px;border-radius:15px; }
+  .welcome-panel h1 { font-size:27px; }
+  .welcome-panel>p { font-size:12px;margin-bottom:19px; }
+  .prompt-grid { gap:8px; }
+  .prompt-grid button { padding:11px 9px;grid-template-columns:24px 1fr;column-gap:7px; }
+  .prompt-grid button b { font-size:10px; }
+  .prompt-grid button small { font-size:9px; }
+  .conversation { padding:15px 0 18px;gap:18px; }
+  .message-content { font-size:13px;max-width:86%; }
+  .composer-wrap { padding-top:6px; }
+  .boom-composer { border-radius:20px;padding:8px 9px 8px 13px; }
+  .boom-composer textarea { font-size:13px; }
+  .boom-main .chat-hint { font-size:9px; }
+}
+
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand"><div class="logo">
-  <svg viewBox="0 0 40 40" width="27" height="27" fill="none">
-    <path d="M20 3 L23 15 L36 20 L23 23 L20 37 L17 23 L4 20 L17 15 Z"
-      fill="white"/>
-    <circle cx="20" cy="20" r="3" fill="#9A8AFF"/>
-  </svg>
-</div>boom</div>
-    <div class="nav-label">МЕНЮ</div>
-    <nav class="nav">
-      <button class="active" onclick="showToast('Ты уже на главной странице')"><span class="nav-icon">⌂</span>Главная</button>
-      <button onclick="showToast('История чатов появится после подключения ИИ')"><span class="nav-icon">▤</span>Мои чаты</button>
-      <button onclick="showToast('Инструменты скоро появятся')"><span class="nav-icon">✧</span>Инструменты</button>
-      <button onclick="showToast('Коллекции скоро появятся')"><span class="nav-icon">▧</span>Коллекции</button>
-      <button onclick="showToast('Настройки скоро появятся')"><span class="nav-icon">⚙</span>Настройки</button>
-    </nav>
+<div class="app boom-app">
+  <aside class="sidebar boom-sidebar">
+    <div class="brand"><div class="logo">✳</div><span>boom</span></div>
+    <button class="new-chat-button" onclick="startNewChat()"><span>＋</span> Новый чат</button>
+    <div class="chat-list-title">ТВОИ ДИАЛОГИ</div>
+    <div class="chat-list" id="chatList"></div>
     <div class="sidebar-bottom">
+      <button class="sidebar-tool" onclick="openVoice()">◉ Голосовой режим</button>
       <div class="profile">
         <div class="avatar">B</div>
         <div><strong>Мой Boom</strong><small>Личный помощник</small></div>
@@ -899,96 +996,37 @@ button { font: inherit; cursor: pointer; }
     </div>
   </aside>
 
-  <main class="main">
-    <header class="topbar">
+  <main class="main boom-main">
+    <header class="topbar boom-topbar">
       <div class="top-note" id="dateText">Твой личный ИИ-помощник</div>
       <div class="top-actions">
-        <button class="glass-button icon-button" onclick="showToast('Уведомлений пока нет')">♧</button>
-        <button class="glass-button" onclick="openVoice()">Boom Voice</button>
-        <button class="glass-button" onclick="showToast('Настройки скоро появятся')">Настройки</button>
+        <span class="model-pill"><span></span> Boom · GigaChat</span>
+        <button class="glass-button icon-button" onclick="openVoice()" aria-label="Голосовой режим">🎙</button>
       </div>
     </header>
 
-    <section class="hero">
-      <div class="hero-content">
-        <div class="eyebrow">ТВОЙ МИР. ТВОИ ИДЕИ.</div>
-        <h1>Привет! Я Boom.</h1>
-        <p>Твой личный ИИ-помощник. Давай узнавать новое, придумывать идеи и воплощать задуманное вместе.</p>
+    <section class="welcome-panel" id="welcomePanel">
+      <div class="welcome-symbol">✳</div>
+      <div class="welcome-kicker">ТВОЙ ЛИЧНЫЙ ИИ</div>
+      <h1 id="welcomeTitle">Привет! Чем займёмся?</h1>
+      <p>Спроси о чём угодно, попроси объяснить сложное или просто начни разговор.</p>
+      <div class="prompt-grid">
+        <button onclick="fillChat('Объясни мне сложную тему простыми словами')"><span>✦</span><b>Объяснить тему</b><small>Просто и по шагам</small></button>
+        <button onclick="fillChat('Помоги придумать интересную идею для проекта')"><span>💡</span><b>Придумать идею</b><small>От задумки до результата</small></button>
+        <button onclick="fillChat('Помоги разобраться с задачей')"><span>⌘</span><b>Решить задачу</b><small>Разберём вместе</small></button>
+        <button onclick="fillChat('Расскажи что-нибудь интересное')"><span>☼</span><b>Узнать новое</b><small>Факты и открытия</small></button>
       </div>
-      <div class="orb">
-  <div class="boom-mascot">
-    <div class="mascot-shine"></div>
-    <div class="mascot-face">
-      <span></span>
-      <span></span>
+    </section>
+
+    <section class="conversation" id="conversation" aria-live="polite"></section>
+
+    <div class="composer-wrap">
+      <div class="chat-input boom-composer">
+        <textarea id="message" rows="1" placeholder="Напиши сообщение Boom..." onkeydown="handleComposerKey(event)" aria-label="Сообщение"></textarea>
+        <button class="send" onclick="sendMessage()" aria-label="Отправить сообщение">↑</button>
+      </div>
+      <div class="chat-hint">Boom может ошибаться. Важную информацию лучше перепроверять.</div>
     </div>
-    <div class="mascot-smile"></div>
-    <div class="mascot-star">✦</div>
-  </div>
-</div>
-    </section>
-
-    <section class="section">
-      <div class="section-heading">
-        <h2>С чего начнём?</h2>
-        <span>Быстрый доступ</span>
-      </div>
-      <div class="quick-grid">
-        <button class="quick-card" onclick="fillChat('Помоги придумать интересную идею')">
-          <div class="quick-icon">💡</div>
-          <strong>Придумать идею</strong>
-          <small>Найти вдохновение</small>
-        </button>
-        <button class="quick-card" onclick="fillChat('Объясни мне сложную тему простыми словами')">
-          <div class="quick-icon">🧠</div>
-          <strong>Объяснить просто</strong>
-          <small>Разобраться в новом</small>
-        </button>
-        <button class="quick-card" onclick="fillChat('Помоги составить план на день')">
-          <div class="quick-icon">✦</div>
-          <strong>План на день</strong>
-          <small>Навести порядок в делах</small>
-        </button>
-        <button class="quick-card" onclick="fillChat('Мне нужно немного вдохновения')">
-          <div class="quick-icon">🌈</div>
-          <strong>Вдохновение</strong>
-          <small>Посмотреть на вещи иначе</small>
-        </button>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-heading">
-        <h2>Подборки для тебя</h2>
-        <span>Открой что-нибудь новое</span>
-      </div><div class="recommend-grid"><div class="recommend one" onclick="fillChat('Предложи мне необычные проекты, которые можно сделать самостоятельно')">
-          <div class="tag">ИДЕИ И ТВОРЧЕСТВО</div>
-          <h3>Идеи, которые хочется воплотить</h3>
-          <p>От маленьких экспериментов до больших проектов.</p>
-          <div class="decor">✧</div>
-        </div>
-        <div class="recommend two" onclick="fillChat('Расскажи мне пять удивительных фактов')">
-          <div class="tag">ЛЮБОПЫТСТВО</div>
-          <h3>Узнать что-то новое</h3>
-          <p>Интересные факты и открытия каждый день.</p>
-          <div class="decor">◈</div>
-        </div>
-        <div class="recommend three" onclick="fillChat('Помоги мне стать продуктивнее')">
-          <div class="tag">ПРОДУКТИВНОСТЬ</div>
-          <h3>Больше успевать</h3>
-          <p>Планы, привычки и полезные инструменты.</p>
-          <div class="decor">☼</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="chat-box">
-      <h2>Спросить у Boom</h2>
-      <div class="chat-input">
-        <input id="message" type="text" placeholder="Напиши, что у тебя на уме..." onkeydown="if(event.key==='Enter')sendMessage()">
-        <button class="send" onclick="sendMessage()">↑</button></div>
-      <div class="chat-hint">Пока это демонстрационный интерфейс. Настоящий ИИ подключим следующим этапом.</div>
-    </section>
   </main>
 </div>
 <!-- ===== BOOM VOICE SCREEN ===== -->
@@ -1217,79 +1255,164 @@ function fillChat(text) {
   document.getElementById('message').value = text;
   document.getElementById('message').focus();
 }
+let activeChatId = null;
+let boomChats = [];
+const BOOM_API_URL = 'https://boom-ai-server.qazxcvbnmlp-ru111.workers.dev/';
+
+function loadChats() {
+  try { boomChats = JSON.parse(localStorage.getItem('boomChats') || '[]'); }
+  catch (error) { boomChats = []; }
+  if (!Array.isArray(boomChats)) boomChats = [];
+  if (!boomChats.length) createChat(false);
+  activeChatId = boomChats[0].id;
+  renderChatList();
+  renderConversation();
+}
+function saveChats() {
+  try { localStorage.setItem('boomChats', JSON.stringify(boomChats.slice(0,30))); }
+  catch (error) { showToast('Не удалось сохранить историю на этом устройстве'); }
+}
+function currentChat() {
+  return boomChats.find(chat => chat.id === activeChatId);
+}
+function createChat(shouldRender) {
+  const chat = { id: String(Date.now()) + Math.random().toString(16).slice(2,7), title:'Новый чат', messages:[] };
+  boomChats.unshift(chat);
+  activeChatId = chat.id;
+  saveChats();
+  if (shouldRender !== false) { renderChatList(); renderConversation(); }
+  return chat;
+}
+function startNewChat() {
+  createChat(true);
+  const input = document.getElementById('message');
+  if (input) input.focus();
+}
+function selectChat(id) {
+  activeChatId = id;
+  renderChatList();
+  renderConversation();
+}
+function renderChatList() {
+  const list = document.getElementById('chatList');
+  if (!list) return;
+  list.textContent = '';
+  boomChats.slice(0,25).forEach(chat => {
+    const button = document.createElement('button');
+    button.className = 'chat-list-item' + (chat.id === activeChatId ? ' active' : '');
+    button.textContent = chat.title || 'Новый чат';
+    button.title = button.textContent;
+    button.onclick = () => selectChat(chat.id);
+    list.appendChild(button);
+  });
+}
+function makeMessageRow(role, text, pending) {
+  const row = document.createElement('div');
+  row.className = 'message-row ' + (role === 'user' ? 'user' : 'assistant');
+  if (role !== 'user') {
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.textContent = '✳';
+    row.appendChild(avatar);
+  }
+  const content = document.createElement('div');
+  content.className = 'message-content' + (pending ? ' pending' : '');
+  content.textContent = text;
+  row.appendChild(content);
+  return { row, content };
+}
+function renderConversation() {
+  const area = document.getElementById('conversation');
+  const welcome = document.getElementById('welcomePanel');
+  const chat = currentChat();
+  if (!area || !chat) return;
+  area.textContent = '';
+  const hasMessages = chat.messages.length > 0;
+  welcome.style.display = hasMessages ? 'none' : '';
+  chat.messages.forEach(message => {
+    const item = makeMessageRow(message.role, message.content, false);
+    area.appendChild(item.row);
+  });
+  area.scrollTop = area.scrollHeight;
+}
+function fillChat(text) {
+  const input = document.getElementById('message');
+  input.value = text;
+  input.focus();
+  input.dispatchEvent(new Event('input'));
+}
+function handleComposerKey(event) {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+}
+function autoResizeComposer() {
+  const input = document.getElementById('message');
+  if (!input) return;
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+}
 async function sendMessage() {
   const input = document.getElementById('message');
+  const button = document.querySelector('.boom-composer .send');
   const message = input.value.trim();
-  const button = document.querySelector('.send');
-
   if (!message || button.disabled) return;
+  let chat = currentChat();
+  if (!chat) chat = createChat(false);
 
-  let history = document.getElementById('boomChatHistory');
-
-  if (!history) {
-    history = document.createElement('div');
-    history.id = 'boomChatHistory';
-    history.style.cssText =
-      'display:flex;flex-direction:column;gap:12px;margin:18px 0;';
-    document.querySelector('.chat-input').before(history);
+  chat.messages.push({ role:'user', content:message });
+  if (chat.title === 'Новый чат') {
+    chat.title = message.length > 34 ? message.slice(0,34).trim() + '…' : message;
   }
-
-  function addBubble(text, isUser) {
-    const bubble = document.createElement('div');
-    bubble.textContent = text;
-    bubble.style.cssText = `
-      align-self:${isUser ? 'flex-end' : 'flex-start'};
-      max-width:85%;
-      padding:12px 16px;
-      border-radius:17px;
-      background:${isUser ? '#8174ee' : 'rgba(130,115,220,.12)'};
-      color:${isUser ? 'white' : 'var(--text)'};
-      font-size:13px;
-      line-height:1.6;
-      white-space:pre-wrap;
-      overflow-wrap:anywhere;
-    `;
-    history.appendChild(bubble);
-    return bubble;
-  }
-
-  addBubble(message, true);
+  saveChats();
+  renderChatList();
+  document.getElementById('welcomePanel').style.display = 'none';
+  const area = document.getElementById('conversation');
+  const userItem = makeMessageRow('user', message, false);
+  area.appendChild(userItem.row);
   input.value = '';
+  autoResizeComposer();
   button.disabled = true;
-
-  const loading = addBubble('Boom думает…', false);
+  const pending = makeMessageRow('assistant', 'Boom думает…', true);
+  area.appendChild(pending.row);
+  area.scrollTop = area.scrollHeight;
 
   try {
-    const response = await fetch(
-      'https://boom-ai-server.qazxcvbnmlp-ru111.workers.dev/',
-      {
-        method: 'POST',
-       headers: {
-  'Content-Type': 'text/plain;charset=UTF-8'
-},
-        body: JSON.stringify({ message })
-      }
-    );
-
-    const data = await response.json();
-
+    // The current Worker accepts a single "message" field. Include recent turns
+    // in that field so GigaChat can follow the conversation without changing the Worker.
+    const recent = chat.messages.slice(-12);
+    let context = recent.map(item => (item.role === 'user' ? 'Пользователь: ' : 'Boom: ') + item.content).join('\n\n');
+    if (context.length > 3450) context = context.slice(-3450);
+    const prompt = 'Продолжай диалог, учитывая историю. Отвечай на последнее сообщение пользователя.\n\n' + context;
+    const response = await fetch(BOOM_API_URL, {
+      method:'POST',
+      headers:{ 'Content-Type':'text/plain;charset=UTF-8' },
+      body:JSON.stringify({ message:prompt })
+    });
+    const raw = await response.text();
+    let data;
+    try { data = JSON.parse(raw); }
+    catch (error) { throw new Error('Сервер вернул не JSON (HTTP ' + response.status + '). Проверь Worker и TLS-сертификат GigaChat.'); }
     if (!response.ok) {
-      throw new Error(
-  [data.error, data.details]
-    .filter(Boolean)
-    .join(': ') || 'Ошибка сервера'
-);
+      const details = typeof data.details === 'string' ? data.details : (data.details ? JSON.stringify(data.details) : '');
+      throw new Error([data.error, details].filter(Boolean).join(': ') || 'Ошибка сервера ' + response.status);
     }
-
-    loading.textContent = data.answer || 'Пустой ответ от Boom.';
+    const answer = data.answer || 'Пустой ответ от Boom.';
+    pending.content.textContent = answer;
+    pending.content.classList.remove('pending');
+    chat.messages.push({ role:'assistant', content:answer });
+    saveChats();
   } catch (error) {
-    loading.textContent =
-      'Не удалось получить ответ: ' + error.message;
+    pending.content.textContent = 'Не удалось получить ответ: ' + error.message;
+    pending.content.classList.remove('pending');
   } finally {
     button.disabled = false;
     input.focus();
+    area.scrollTop = area.scrollHeight;
   }
 }
+
 // ===== BOOM USER PROFILE =====
 function finishOnboarding() {
   const name = document.getElementById('userName').value.trim();
@@ -1342,7 +1465,7 @@ function finishIntroduction() {
 }
 
 function applyBoomProfile(profile) {
-  const greeting = document.querySelector('.hero h1');
+  const greeting = document.getElementById('welcomeTitle');
 
   if (greeting) {
     greeting.textContent = 'Привет, ' + profile.address + '!';
@@ -1376,6 +1499,9 @@ function loadBoomProfile() {
 
 // Запускаем проверку профиля
 loadBoomProfile();
+loadChats();
+const composer = document.getElementById('message');
+if (composer) composer.addEventListener('input', autoResizeComposer);
 
 // ===== END USER PROFILE =====
 /* ===== BOOM VOICE CONTROLS ===== */
