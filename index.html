@@ -1082,6 +1082,9 @@ body::after {
  body::before,body::after,.welcome-mascot { animation:none!important; }
 }
 
+body::before,body::after { z-index:0!important; }
+.boom-app { position:relative;z-index:1; }
+.onboarding,.intro-screen,.voice-screen,.toast { z-index:9999; }
 </style>
 </head>
 <body>
