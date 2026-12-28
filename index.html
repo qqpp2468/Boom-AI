@@ -2,647 +2,899 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f7f8fc">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9edf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07070d" media="(prefers-color-scheme: dark)">
 <title>Boom — твой личный ИИ</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 :root {
-  --bg: #f7f8fc;
-  --text: #20212b;
-  --muted: #898b9b;
-  --purple: #8174ee;
-  --glass: rgba(255,255,255,.66);
-  --line: rgba(255,255,255,.85);
-  --shadow: 0 12px 40px rgba(68,65,120,.08);
+  color-scheme: light;
+  --bg0: #e7ebf4;
+  --bg1: #f7f6fb;
+  --ink: #17181f;
+  --muted: #6c6d7e;
+  --faint: #8d8ea0;
+  --accent: #7464ee;
+  --glass: rgba(255,255,255,.52);
+  --glass-strong: rgba(255,255,255,.74);
+  --line: rgba(255,255,255,.78);
+  --line-soft: rgba(90,90,130,.14);
+  --shadow: 0 18px 50px rgba(62,54,120,.10);
+  --sheen: rgba(255,255,255,.85);
+  --user: rgba(116,100,238,.14);
+  --bubble: rgba(255,255,255,.78);
+  --sidebar: rgba(255,255,255,.42);
+  --field: rgba(255,255,255,.62);
+  --sheet: rgba(247,246,251,.98);
+  --orb-a: rgba(188,176,255,.85);
+  --orb-b: rgba(166,214,255,.8);
+  --orb-c: rgba(255,196,220,.7);
+  --danger: #d4536a;
+  --ok: #7464ee;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg0: #07070d;
+    --bg1: #101019;
+    --ink: #f3f3f7;
+    --muted: #a7a7b8;
+    --faint: #8d8d9e;
+    --accent: #b7acff;
+    --glass: rgba(18,18,28,.58);
+    --glass-strong: rgba(30,30,44,.74);
+    --line: rgba(255,255,255,.14);
+    --line-soft: rgba(255,255,255,.08);
+    --shadow: 0 18px 50px rgba(0,0,0,.42);
+    --sheen: rgba(255,255,255,.16);
+    --user: rgba(150,130,255,.22);
+    --bubble: rgba(32,32,46,.82);
+    --sidebar: rgba(10,10,16,.62);
+    --field: rgba(255,255,255,.06);
+    --sheet: rgba(16,16,24,.98);
+    --orb-a: rgba(78,58,170,.55);
+    --orb-b: rgba(28,70,130,.45);
+    --orb-c: rgba(110,40,78,.35);
+  }
 }
 * { box-sizing: border-box; }
+html, body { height: 100%; }
 body {
   margin: 0;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, sans-serif;
   background:
-    radial-gradient(ellipse at 75% 0%, #e8e4ff 0, transparent 38%),
-    radial-gradient(ellipse at 5% 80%, #e3f2ff 0, transparent 35%),
-    var(--bg);
-  color: var(--text);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-  min-height: 100vh;
+    radial-gradient(900px 520px at 8% -10%, var(--orb-a), transparent 60%),
+    radial-gradient(820px 480px at 110% 0%, var(--orb-b), transparent 55%),
+    radial-gradient(700px 480px at 80% 110%, var(--orb-c), transparent 50%),
+    linear-gradient(180deg, var(--bg1), var(--bg0));
+  min-height: 100%;
 }
-button { font: inherit; cursor: pointer; }
-.app { display: flex; min-height: 100vh; }
-
-/* Sidebar */
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button, input, textarea { border: 0; background: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app { display: flex; min-height: 100dvh; position: relative; z-index: 1; }
+.float {
+  position: fixed; z-index: 0; pointer-events: none; border-radius: 50%;
+  filter: blur(26px); opacity: .7; will-change: transform;
+}
+.float.a { width: 240px; height: 240px; left: -40px; top: 18%; background: var(--orb-a); animation: drift 16s ease-in-out infinite; }
+.float.b { width: 200px; height: 200px; right: -30px; bottom: 8%; background: var(--orb-b); animation: drift 20s ease-in-out infinite reverse; }
 .sidebar {
-  width: 245px;
-  padding: 27px 19px;
-  border-right: 1px solid rgba(220,220,235,.5);
-  background: rgba(255,255,255,.42);
-  backdrop-filter: blur(25px);
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
+  width: 248px; flex-shrink: 0; margin: 14px 0 14px 14px; padding: 22px 16px;
+  border-radius: 30px; display: flex; flex-direction: column;
+  background: var(--sidebar); border: 1px solid var(--line);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--sheen);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -1.2px;
-  margin: 0 0 42px 8px;
-}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 22px; letter-spacing: -0.06em; padding: 4px 8px 26px; }
 .logo {
-  width: 39px;
-  height: 39px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  color: white;
-  font-size: 23px;
-  background: linear-gradient(145deg,#a69aff,#7160e8);
-  box-shadow: 0 6px 18px #9589e866;
+  width: 36px; height: 36px; border-radius: 13px; display: grid; place-items: center;
+  background: linear-gradient(160deg, #c9bfff, #6d5ce8);
+  box-shadow: 0 8px 18px rgba(109,92,232,.35), inset 0 1px 0 rgba(255,255,255,.7);
 }
-.nav-label {
-  color: #a2a3b0;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  padding: 0 12px;
-  margin: 0 0 12px;
+.nav-label { color: var(--faint); font-size: 11px; font-weight: 700; letter-spacing: .14em; padding: 0 12px 10px; }
+.nav { display: grid; gap: 6px; }
+.nav button, .text-btn, .send, .choice, .quick, .reco, .voice-control, .voice-close {
+  transition: transform .2s ease, background .2s ease;
 }
-.nav { display: grid; gap: 7px; }
 .nav button {
-  border: 0;
-  background: transparent;
-  color: #777989;
-  border-radius: 14px;
-  padding: 12px 14px;
-  text-align: left;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  transition: .2s;
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 11px 12px; border-radius: 16px; color: var(--muted); font-size: 14.5px;
 }
-.nav button:hover, .nav button.active {
-  background: rgba(255,255,255,.82);
-  color: #7164dc;
-  box-shadow: 0 5px 18px #7770a00d;
-}
-.nav-icon { font-size: 17px; width: 20px; text-align:center; }
-.sidebar-bottom { margin-top: auto; }
-.profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 8px 0;
-  border-top: 1px solid #e8e8f0;
-}
+.nav button svg { flex: 0 0 auto; }
+.nav button.active, .nav button:hover { background: var(--glass-strong); color: var(--ink); box-shadow: inset 0 1px 0 var(--sheen); }
+.side-foot { margin-top: auto; display: flex; gap: 10px; align-items: center; padding: 14px 8px 4px; border-top: 1px solid var(--line-soft); }
 .avatar {
-  width: 35px; height: 35px; border-radius: 50%;
-  display:grid; place-items:center;
-  color:white; font-weight:700;
-  background: linear-gradient(135deg,#a8a0ff,#7c72df);
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 700; color: white; background: linear-gradient(140deg, #b7adff, #6f61e4);
 }
-.profile strong { font-size: 12px; }
-.profile small { display:block; color:var(--muted); font-size:10px; margin-top:3px; }
-
-/* Main */
-.main { flex: 1; min-width: 0; padding: 25px 5.5%; max-width: 1500px; margin: auto; }
-.topbar {
-  display:flex; align-items:center; justify-content:space-between;
-  margin-bottom: 48px;
+.side-foot strong { display: block; font-size: 13px; }
+.side-foot small { color: var(--muted); font-size: 11px; }
+.main { flex: 1; min-width: 0; height: 100dvh; display: flex; flex-direction: column; padding: 18px 4.5% 16px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.top-note { color: var(--muted); font-size: 13px; text-transform: capitalize; }
+.top-actions { display: flex; gap: 8px; }
+.glass-btn {
+  border-radius: 16px; padding: 10px 14px; color: var(--ink);
+  background: var(--glass); border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--sheen);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
 }
-.top-note { color:var(--muted); font-size:12px; }
-.top-actions { display:flex; gap:10px; }
-.glass-button {
-  border: 1px solid rgba(255,255,255,.95);
-  background: rgba(255,255,255,.58);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 5px 18px rgba(60,55,100,.06), inset 0 1px 1px white;
-  color: #55566a;
-  border-radius: 18px;
-  padding: 11px 16px;
-  transition: .2s;
-}
-.glass-button:hover { transform: translateY(-2px); background:white; }
-.icon-button { width:42px; height:42px; padding:0; font-size:17px; }
-
+.glass-btn:hover { transform: translateY(-1px); }
+.view { display: none; min-height: 0; }
+#view-settings.active { overflow: auto; }
+.view.active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.home-scroll { flex: 1; min-height: 0; overflow: auto; padding-bottom: 8px; }
 .hero {
-  position:relative;
-  overflow:hidden;
-  border-radius:30px;
-  padding:42px 44px;
-  background:linear-gradient(115deg,rgba(255,255,255,.88),rgba(240,237,255,.7));
-  border:1px solid white;
-  box-shadow:var(--shadow);
-  min-height:235px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 34px 36px; border-radius: 32px; min-height: 230px;
+  background: var(--glass-strong); border: 1px solid var(--line);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--sheen);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
 }
-.hero-content { position:relative; z-index:2; max-width:520px; }
-.eyebrow {
-  color:#8c80e6; font-size:11px; font-weight:800;
-  letter-spacing:1.6px; text-transform:uppercase;
+.eyebrow { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+.hero h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.02; letter-spacing: -0.055em; margin: 10px 0 12px; font-weight: 700; }
+.hero p { margin: 0; max-width: 460px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.hero-mascot { flex: 0 0 auto; margin-right: 12px; }
+.section { margin-top: 26px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.section-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.03em; }
+.section-head span { color: var(--faint); font-size: 12px; }
+.quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.quick, .reco {
+  text-align: left; border-radius: 22px; border: 1px solid var(--line);
+  background: var(--glass-strong); box-shadow: 0 10px 28px rgba(70,60,120,.06), inset 0 1px 0 var(--sheen);
 }
-.hero h1 {
-  font-size:clamp(31px,4vw,48px);
-  letter-spacing:-2.4px;
-  line-height:1.1;
-  margin:15px 0 12px;
-}.hero p { color:#858597; font-size:14px; line-height:1.7; margin:0; }
-.orb {
-  width:170px; height:170px; flex-shrink:0;
-  margin-right:50px;
-  border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff 0%,#dcd5ff 22%,#a99cf8 52%,#7969e6 78%,#c7c0ff 100%);
-  box-shadow:inset -12px -15px 35px #6555bf44,0 0 65px #9d8eff77;
-  display:grid; place-items:center;
-  color:white; font-size:65px;
-  animation:float 5s ease-in-out infinite;
-}.boom-mascot {
-  position: relative;
-  width: 145px;
-  height: 145px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 23%, #ffffff 0%, #e8e2ff 12%, transparent 35%),
-    radial-gradient(circle at 70% 75%, #7160d9, #a99afa 55%, #ded7ff 85%);
-  box-shadow:
-    inset -15px -18px 30px #6555bf55,
-    inset 8px 8px 20px #ffffffaa,
-    0 15px 40px #8877ed55;
-  animation: mascotFloat 4s ease-in-out infinite;
+.quick { padding: 16px; min-height: 124px; }
+.quick:hover, .reco:hover { transform: translateY(-3px); }
+.quick-ico {
+  width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px;
+  background: var(--user); color: var(--accent);
 }
-
-.mascot-shine {
-  position: absolute;
-  width: 45px;
-  height: 18px;
-  background: #ffffff99;
-  filter: blur(9px);
-  border-radius: 50%;
-  top: 20px;
-  left: 25px;
-  transform: rotate(-35deg);
+.quick strong { display: block; font-size: 14px; }
+.quick small, .reco p { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.reco-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 12px; }
+.reco { padding: 18px; min-height: 156px; }
+.reco .tag { font-size: 10px; font-weight: 800; letter-spacing: .12em; color: var(--accent); }
+.reco h3 { margin: 10px 0 0; font-size: 18px; letter-spacing: -0.04em; max-width: 220px; }
+.continue {
+  display: none; margin-top: 16px; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-radius: 20px; width: 100%; text-align: left;
+  background: var(--glass-strong); border: 1px solid var(--line); box-shadow: inset 0 1px 0 var(--sheen);
 }
-
-.mascot-face {
-  position: absolute;
-  display: flex;
-  gap: 29px;
-  top: 59px;
-  left: 43px;
+.continue.show { display: flex; }
+.continue b { font-size: 14px; }
+.continue span { color: var(--muted); font-size: 13px; }
+.messages { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 6px 2px 12px; }
+.empty-chat { margin: auto; text-align: center; color: var(--muted); max-width: 320px; }
+.empty-chat strong { display: block; color: var(--ink); font-size: 22px; letter-spacing: -0.04em; margin: 8px 0; }
+.msg {
+  max-width: min(640px, 88%); padding: 12px 14px; border-radius: 20px;
+  line-height: 1.55; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere;
+  border: 1px solid var(--line); animation: rise .28s ease;
 }
-
-.mascot-face span {
-  width: 9px;
-  height: 13px;
-  background: #554c94;
-  border-radius: 50%;
+.msg.user { margin-left: auto; border-bottom-right-radius: 8px; background: var(--user); }
+.msg.bot { border-bottom-left-radius: 8px; background: var(--bubble); }
+.msg.error { color: var(--danger); }
+.dots { display: inline-flex; gap: 5px; height: 16px; align-items: center; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite ease-in-out; }
+.dots i:nth-child(2) { animation-delay: .15s; }
+.dots i:nth-child(3) { animation-delay: .3s; }
+.composer {
+  display: flex; gap: 8px; align-items: flex-end; padding: 8px 8px 8px 16px; border-radius: 22px;
+  background: var(--glass-strong); border: 1px solid var(--line);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--sheen);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
-
-.mascot-smile {
-  position: absolute;
-  width: 18px;
-  height: 9px;
-  border-bottom: 2px solid #554c94;
-  border-radius: 50%;
-  top: 79px;
-  left: 64px;
+.composer textarea {
+  flex: 1; resize: none; min-height: 24px; max-height: 120px; padding: 10px 0;
+  font-size: 16px; line-height: 1.4; outline: none;
 }
-
-.mascot-star {
-  position: absolute;
-  right: -9px;
-  top: 4px;
-  color: #fff;
-  font-size: 30px;
-  text-shadow: 0 0 15px #fff, 0 0 25px #a18bff;
-  animation: starPulse 2s ease-in-out infinite;
-}
-
-@keyframes mascotFloat {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50% { transform: translateY(-12px) rotate(4deg); }
-}
-
-@keyframes starPulse {
-  0%, 100% { transform: scale(1); opacity: .8; }
-  50% { transform: scale(1.25); opacity: 1; }
-}
-@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
-
-.section { margin-top:38px; }
-.section-heading {
-  display:flex; align-items:center; justify-content:space-between;
-  margin-bottom:17px;
-}
-.section-heading h2 { font-size:19px; letter-spacing:-.6px; margin:0; }
-.section-heading span { color:var(--muted); font-size:11px; }
-.quick-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; }
-.quick-card {
-  text-align:left; border:1px solid white;
-  background:rgba(255,255,255,.67);
-  backdrop-filter:blur(15px);
-  border-radius:21px; padding:20px;
-  min-height:130px; box-shadow:0 6px 25px #7770a00a;
-  transition:.22s;
-}
-.quick-card:hover { transform:translateY(-4px); box-shadow:var(--shadow); }
-.quick-icon {
-  width:38px; height:38px; display:grid; place-items:center;
-  border-radius:13px; font-size:18px; margin-bottom:15px;
-  background:#f0edff;
-}
-.quick-card strong { display:block; font-size:13px; }
-.quick-card small { display:block; color:var(--muted); font-size:10px; margin-top:6px; }
-
-.recommend-grid { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:15px; }
-.recommend {
-  min-height:180px; border-radius:23px; padding:22px;
-  position:relative; overflow:hidden;
-  border:1px solid rgba(255,255,255,.9);
-  box-shadow:0 7px 25px #7770a00a;
-  transition:.2s; cursor:pointer;
-}
-.recommend:hover { transform:translateY(-4px); }
-.recommend.one { background:linear-gradient(135deg,#e7e2ff,#f7f3ff); }
-.recommend.two { background:linear-gradient(135deg,#e0f2ff,#f4faff); }
-.recommend.three { background:linear-gradient(135deg,#ffe9e8,#fff6f2); }
-.recommend .tag {
-  font-size:9px; font-weight:800; letter-spacing:1px;
-  color:#8b7ee0; text-transform:uppercase;
-}
-.recommend h3 { font-size:19px; line-height:1.25; max-width:190px; margin:13px 0 8px; letter-spacing:-.6px; }
-.recommend p { color:#88899a; font-size:11px; line-height:1.5; max-width:190px; }
-.recommend .decor {
-  position:absolute; right:12px; bottom:4px;
-  font-size:75px; opacity:.55; transform:rotate(-12deg);
-}
-
-.chat-box {
-  margin-top:35px;
-  background:rgba(255,255,255,.75);
-  border:1px solid white;
-  border-radius:23px;
-  padding:20px;
-  box-shadow:var(--shadow);
-}
-.chat-box h2 { font-size:16px; margin:0 0 14px; }
-.chat-input {
-  display:flex; gap:10px; align-items:center;
-  background:#f7f7fb; border:1px solid #ededf5;
-  border-radius:17px; padding:7px 8px 7px 16px;
-}
-.chat-input input {
-  flex:1; min-width:0; border:0; outline:0;
-  background:transparent; font:inherit; font-size:13px; color:var(--text);
-}
+.composer textarea::placeholder { color: var(--faint); }
 .send {
-  border:0; border-radius:13px; width:39px; height:39px;
-  color:white; font-size:17px;
-  background:linear-gradient(135deg,#a095ff,#7568e4);
-  box-shadow:0 5px 13px #8d81e955;
+  width: 40px; height: 40px; border-radius: 14px; color: white; flex: 0 0 auto;
+  background: linear-gradient(160deg, #b7adff, #6d5ce8);
+  box-shadow: 0 6px 14px rgba(109,92,232,.35);
 }
-.chat-hint { color:#aaaaba; font-size:10px; margin:10px 0 0 4px; }
-.toast {
-  position:fixed; bottom:25px; left:50%; transform:translate(-50%,20px);
-  background:#29283a; color:white; padding:13px 20px;
-  border-radius:14px; font-size:12px; opacity:0;
-  pointer-events:none; transition:.25s; z-index:10;
+.send:disabled { opacity: .55; }
+.hint { color: var(--faint); font-size: 11px; margin: 8px 4px 0; }
+.settings { max-width: 560px; display: grid; gap: 14px; }
+.panel {
+  padding: 18px; border-radius: 24px; background: var(--glass-strong); border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--sheen);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
-.toast.show { opacity:1; transform:translate(-50%,0); }
-
-@media(max-width:900px) {
-  .sidebar { width:205px; }
-  .main { padding:24px 3%; }
-  .orb { margin-right:10px; width:135px; height:135px; }
-  .quick-grid { grid-template-columns:repeat(2,1fr); }
+.panel h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.04em; }
+.panel p, .fine { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 12px; }
+.field {
+  width: 100%; border-radius: 16px; padding: 12px 14px; font-size: 16px;
+  background: var(--field); border: 1px solid var(--line-soft);
 }
-@media(max-width:650px) {
-  .app { display:block; padding-bottom:70px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choice {
+  text-align: left; padding: 12px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--field);
+}
+.choice b { display: block; font-size: 14px; }
+.choice span { color: var(--muted); font-size: 12px; }
+.choice.selected { border-color: transparent; background: var(--user); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.text-btn { padding: 10px 12px; border-radius: 14px; background: var(--field); border: 1px solid var(--line-soft); }
+.text-btn.warn { color: var(--danger); }
+.mascot {
+  position: relative; width: 118px; height: 118px; border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, #fff 0 7%, transparent 16%),
+    radial-gradient(circle at 62% 72%, #5d4ed8 0%, #9b8cff 46%, #ebe6ff 82%);
+  box-shadow: inset -12px -16px 24px rgba(70,52,160,.32), inset 7px 8px 16px rgba(255,255,255,.55), 0 16px 34px rgba(120,100,230,.32);
+  animation: floaty 5.2s ease-in-out infinite;
+}
+.mascot-shine { position: absolute; width: 36px; height: 14px; left: 22px; top: 18px; border-radius: 50%; background: rgba(255,255,255,.75); filter: blur(6px); transform: rotate(-32deg); }
+.mascot-face { position: absolute; top: 50px; left: 36px; display: flex; gap: 22px; }
+.mascot-face span { width: 8px; height: 11px; border-radius: 50%; background: #3e3678; }
+.mascot-smile { position: absolute; top: 68px; left: 50px; width: 16px; height: 8px; border-bottom: 2px solid #3e3678; border-radius: 50%; }
+.mascot-star { position: absolute; right: -6px; top: 0; color: white; font-size: 22px; text-shadow: 0 0 12px #fff, 0 0 18px #b7adff; animation: pulse 2.4s ease-in-out infinite; }
+.onboard, .voice {
+  position: fixed; inset: 0; z-index: 30; display: none; place-items: center; padding: 20px;
+  background: rgba(10,10,18,.48);
+}
+.onboard.show, .voice.show { display: grid; }
+.onboard-card, .voice-card {
+  width: min(460px, 100%); border-radius: 32px; padding: 26px 22px 22px; text-align: center;
+  background: #f6f5fb; border: 1px solid var(--line);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--sheen);
+  animation: rise .35s ease;
+}
+@media (prefers-color-scheme: dark) {
+  .onboard-card { background: #17171f; }
+}
+.onboard-card .mascot, .voice-orb { margin: 0 auto 14px; }
+.onboard h2 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.05em; }
+.onboard .lead, .voice p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.primary {
+  margin-top: 16px; width: 100%; border-radius: 16px; padding: 13px 16px; color: white; font-weight: 600;
+  background: linear-gradient(160deg, #b7adff, #6d5ce8);
+  box-shadow: 0 8px 18px rgba(109,92,232,.32);
+}
+.onboard .field { margin-top: 8px; text-align: left; }
+.onboard .choices { margin-top: 12px; text-align: left; }
+.steps { display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; }
+.steps i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-soft); }
+.steps i.on { background: var(--accent); width: 16px; border-radius: 99px; }
+.voice { background: rgba(6,6,12,.55); }
+.voice-card { color: white; background: #12101c; min-height: 460px; display: flex; flex-direction: column; justify-content: space-between; }
+.voice-top { display: flex; justify-content: space-between; align-items: center; }
+.voice-top b { letter-spacing: .12em; font-size: 12px; }
+.voice-close { width: 36px; height: 36px; border-radius: 50%; color: white; background: rgba(255,255,255,.12); }
+.voice-orb { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 40px rgba(150,130,255,.45); }
+.voice-orb.hot { box-shadow: 0 0 0 14px rgba(145,120,255,.15), 0 0 50px rgba(150,130,255,.7); }
+.voice h3 { margin: 16px 0 6px; font-size: 24px; letter-spacing: -0.04em; }
+.voice-controls { display: flex; justify-content: center; gap: 16px; margin-top: 8px; }
+.voice-control { width: 58px; height: 58px; border-radius: 50%; color: white; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); font-size: 18px; }
+.voice-control.end { background: #e25b70; border: 0; }
+.voice-control.on { background: #7464ee; }
+@keyframes floaty { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+@keyframes pulse { 0%,100% { transform: scale(1); opacity: .8; } 50% { transform: scale(1.18); opacity: 1; } }
+@keyframes drift { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(18px, -22px, 0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes blink { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 980px) {
+  .quick-grid { grid-template-columns: 1fr 1fr; }
+  .reco-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .float { display: none; }
   .sidebar {
-    position:fixed; z-index:5; bottom:0; left:0; right:0;
-    width:auto; height:65px; padding:7px 10px;
-    border-right:0; border-top:1px solid #eeeef4;background:rgba(255,255,255,.86);
-    backdrop-filter:blur(25px);
+    position: fixed; z-index: 5; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+    width: auto; height: 64px; margin: 0; padding: 6px; flex-direction: row; border-radius: 22px;
   }
-  .brand,.nav-label,.sidebar-bottom { display:none; }
-  .nav { display:flex; justify-content:space-around; gap:2px; }
-  .nav button { flex:1; padding:8px 3px; justify-content:center; flex-direction:column; gap:3px; font-size:9px; }
-  .nav-icon { font-size:18px; }
-  .main { padding:20px 16px; }
-  .topbar { margin-bottom:25px; }
-  .hero { padding:28px 23px; min-height:200px; border-radius:25px; }
-  .hero h1 { font-size:33px; }
-  .hero p { font-size:12px; max-width:220px; }
-  .orb { width:85px; height:85px; margin-right:0; font-size:35px; }
-  .quick-grid { gap:9px; }
-  .quick-card { padding:15px; min-height:120px; }
-  .recommend-grid { grid-template-columns:1fr; }
-  .recommend { min-height:150px; }
-  .section { margin-top:30px; }
+  .brand, .nav-label, .side-foot { display: none; }
+  .nav { display: flex; width: 100%; gap: 4px; }
+  .nav button { flex: 1; justify-content: center; flex-direction: column; gap: 2px; font-size: 10px; padding: 6px 2px; }
+  .main { height: 100dvh; padding: 14px 14px calc(92px + env(safe-area-inset-bottom)); }
+  .hero { padding: 24px 18px; min-height: 0; }
+  .hero h1 { font-size: 34px; }
+  .hero-mascot .mascot { width: 84px; height: 84px; }
+  .hero-mascot .mascot-face { top: 34px; left: 24px; gap: 16px; }
+  .hero-mascot .mascot-smile { top: 48px; left: 34px; }
+  .top-actions .glass-btn span { display: none; }
 }
-
-/* ===== BOOM VOICE ===== */
-.voice-screen{display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;padding:20px;color:#fff;background:radial-gradient(ellipse at 50% 25%,#403477 0%,transparent 55%),linear-gradient(145deg,#17132d,#090914)}
-.voice-screen.visible{display:flex;animation:voiceFadeIn .3s ease}
-.voice-card{width:100%;max-width:440px;min-height:570px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
-.voice-top{width:100%;display:flex;align-items:center;justify-content:space-between}
-.voice-title{font-size:14px;font-weight:700;letter-spacing:1px}
-.voice-close{width:40px;height:40px;border:1px solid #ffffff30;border-radius:50%;color:#fff;background:#ffffff12;font-size:20px}
-.voice-mascot{width:175px;height:175px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#c2b5ff,#8170ed 48%,#45368f);box-shadow:0 0 45px #9178ff80,0 0 110px #755bff33;animation:voiceFloat 4s ease-in-out infinite}
-.voice-mascot .boom-mascot{transform:scale(1.15)}
-.voice-mascot.listening{box-shadow:0 0 0 15px #9178ff20,0 0 0 35px #9178ff12,0 0 90px #9178ffaa}
-.voice-status{font-size:25px;font-weight:700;margin-top:24px}
-.voice-description{color:#ffffff99;font-size:13px;line-height:1.5;margin-top:10px;min-height:40px;max-width:310px}
-.voice-controls{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:28px}
-.voice-control{width:62px;height:62px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff15;color:#fff;font-size:23px}
-.voice-control.muted{background:#8174ee}
-.voice-control.end{width:72px;height:72px;background:#e94d65;border:0;font-size:26px}
-.voice-bottom-note{color:#ffffff66;font-size:10px;margin-top:18px}@keyframes voiceFadeIn{from{opacity:0}to{opacity:1}}
-@keyframes voiceFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
-@media(max-width:480px){.voice-card{min-height:520px;padding:22px 10px}.voice-mascot{width:150px;height:150px}}
-/* ===== END BOOM VOICE ===== */
 </style>
 </head>
 <body>
+<div class="float a"></div>
+<div class="float b"></div>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><div class="logo">
-  <svg viewBox="0 0 40 40" width="27" height="27" fill="none">
-    <path d="M20 3 L23 15 L36 20 L23 23 L20 37 L17 23 L4 20 L17 15 Z"
-      fill="white"/>
-    <circle cx="20" cy="20" r="3" fill="#9A8AFF"/>
-  </svg>
-</div>boom</div>
+    <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 40 40" fill="none"><path d="M20 3 L23.2 15.2 L36 20 L23.2 23.4 L20 37 L16.8 23.4 L4 20 L16.8 15.2 Z" fill="white"/><circle cx="20" cy="20" r="2.4" fill="#8d7dff"/></svg></span>boom</div>
     <div class="nav-label">МЕНЮ</div>
     <nav class="nav">
-      <button class="active" onclick="showToast('Ты уже на главной странице')"><span class="nav-icon">⌂</span>Главная</button>
-      <button onclick="showToast('История чатов появится после подключения ИИ')"><span class="nav-icon">▤</span>Мои чаты</button>
-      <button onclick="showToast('Инструменты скоро появятся')"><span class="nav-icon">✧</span>Инструменты</button>
-      <button onclick="showToast('Коллекции скоро появятся')"><span class="nav-icon">▧</span>Коллекции</button>
-      <button onclick="showToast('Настройки скоро появятся')"><span class="nav-icon">⚙</span>Настройки</button>
+      <button type="button" data-nav="home" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-8.5Z"/></svg>Главная</button>
+      <button type="button" data-nav="chat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 17.5 4 20V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8A2.5 2.5 0 0 1 17.5 17H8l-2 .5Z"/></svg>Чат</button>
+      <button type="button" data-nav="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M4.9 6.4l1.6 1.6M17.5 16l1.6 1.6M3.5 12h2.2M18.3 12h2.2M4.9 17.6l1.6-1.6M17.5 8l1.6-1.6"/></svg>Настройки</button>
     </nav>
-    <div class="sidebar-bottom">
-      <div class="profile">
-        <div class="avatar">B</div>
-        <div><strong>Мой Boom</strong><small>Личный помощник</small></div>
-      </div>
+    <div class="side-foot">
+      <div class="avatar" id="avatar">B</div>
+      <div><strong id="sideName">Boom</strong><small>Личный помощник</small></div>
     </div>
   </aside>
-
   <main class="main">
     <header class="topbar">
-      <div class="top-note" id="dateText">Твой личный ИИ-помощник</div>
+      <div class="top-note" id="dateText"></div>
       <div class="top-actions">
-        <button class="glass-button icon-button" onclick="showToast('Уведомлений пока нет')">♧</button>
-        <button class="glass-button" onclick="openVoice()">🎙 Голосовой звонок</button>
-        <button class="glass-button" onclick="showToast('Настройки скоро появятся')">Настройки</button>
+        <button class="glass-btn" type="button" id="voiceOpen">🎙 <span>Голос</span></button>
       </div>
     </header>
 
-    <section class="hero">
-      <div class="hero-content">
-        <div class="eyebrow">ТВОЙ МИР. ТВОИ ИДЕИ.</div>
-        <h1>Привет! Я Boom.</h1>
-        <p>Твой личный ИИ-помощник. Давай узнавать новое, придумывать идеи и воплощать задуманное вместе.</p>
-      </div>
-      <div class="orb">
-  <div class="boom-mascot">
-    <div class="mascot-shine"></div>
-    <div class="mascot-face">
-      <span></span>
-      <span></span>
-    </div>
-    <div class="mascot-smile"></div>
-    <div class="mascot-star">✦</div>
-  </div>
-</div>
-    </section>
-
-    <section class="section">
-      <div class="section-heading">
-        <h2>С чего начнём?</h2>
-        <span>Быстрый доступ</span>
-      </div>
-      <div class="quick-grid">
-        <button class="quick-card" onclick="fillChat('Помоги придумать интересную идею')">
-          <div class="quick-icon">💡</div>
-          <strong>Придумать идею</strong>
-          <small>Найти вдохновение</small>
+    <section id="view-home" class="view active">
+      <div class="home-scroll">
+        <section class="hero">
+          <div>
+            <div class="eyebrow">ТВОЙ МИР. ТВОИ ИДЕИ.</div>
+            <h1 id="hello">Привет.</h1>
+            <p id="helloText">Я Boom. Напиши, что у тебя на уме — отвечу здесь, без лишней суеты.</p>
+          </div>
+          <div class="hero-mascot" id="heroMascot"></div>
+        </section>
+        <button class="continue" type="button" id="continueBtn">
+          <span><b>Продолжить разговор</b><br><span id="continueText"></span></span>
+          <span>→</span>
         </button>
-        <button class="quick-card" onclick="fillChat('Объясни мне сложную тему простыми словами')">
-          <div class="quick-icon">🧠</div>
-          <strong>Объяснить просто</strong>
-          <small>Разобраться в новом</small>
-        </button>
-        <button class="quick-card" onclick="fillChat('Помоги составить план на день')">
-          <div class="quick-icon">✦</div>
-          <strong>План на день</strong>
-          <small>Навести порядок в делах</small>
-        </button>
-        <button class="quick-card" onclick="fillChat('Мне нужно немного вдохновения')">
-          <div class="quick-icon">🌈</div>
-          <strong>Вдохновение</strong>
-          <small>Посмотреть на вещи иначе</small>
-        </button>
+        <section class="section">
+          <div class="section-head"><h2>С чего начнём?</h2><span>Откроется в чате</span></div>
+          <div class="quick-grid" id="quickGrid"></div>
+        </section>
+        <section class="section">
+          <div class="section-head"><h2>Подборки</h2><span>Короткий запрос</span></div>
+          <div class="reco-grid" id="recoGrid"></div>
+        </section>
       </div>
     </section>
 
-    <section class="section">
-      <div class="section-heading">
-        <h2>Подборки для тебя</h2>
-        <span>Открой что-нибудь новое</span>
-      </div>
-      <div class="recommend-grid"><div class="recommend one" onclick="fillChat('Предложи мне необычные проекты, которые можно сделать самостоятельно')">
-          <div class="tag">ИДЕИ И ТВОРЧЕСТВО</div>
-          <h3>Идеи, которые хочется воплотить</h3>
-          <p>От маленьких экспериментов до больших проектов.</p>
-          <div class="decor">✧</div>
-        </div>
-        <div class="recommend two" onclick="fillChat('Расскажи мне пять удивительных фактов')">
-          <div class="tag">ЛЮБОПЫТСТВО</div>
-          <h3>Узнать что-то новое</h3>
-          <p>Интересные факты и открытия каждый день.</p>
-          <div class="decor">◈</div>
-        </div>
-        <div class="recommend three" onclick="fillChat('Помоги мне стать продуктивнее')">
-          <div class="tag">ПРОДУКТИВНОСТЬ</div>
-          <h3>Больше успевать</h3>
-          <p>Планы, привычки и полезные инструменты.</p>
-          <div class="decor">☼</div>
-        </div>
-      </div>
+    <section id="view-chat" class="view">
+      <div class="messages" id="messages"></div>
+      <form class="composer" id="chatForm">
+        <textarea id="chatInput" rows="1" placeholder="Напиши сообщение…" enterkeyhint="send"></textarea>
+        <button class="send" type="submit" id="chatSend" aria-label="Отправить">↑</button>
+      </form>
+      <div class="hint">Boom может ошибаться. Важное лучше перепроверить.</div>
     </section>
 
-    <section class="chat-box">
-      <h2>Спросить у Boom</h2>
-      <div class="chat-input">
-        <input id="message" type="text" placeholder="Напиши, что у тебя на уме..." onkeydown="if(event.key==='Enter')sendMessage()">
-        <button class="send" onclick="sendMessage()">↑</button>
+    <section id="view-settings" class="view">
+      <div class="settings">
+        <div class="panel">
+          <h2>Как к тебе обращаться</h2>
+          <p>Boom запомнит это на этом устройстве и будет учитывать в ответах.</p>
+          <input class="field" id="setName" maxlength="32" autocomplete="nickname" placeholder="Имя">
+        </div>
+        <div class="panel">
+          <h2>Стиль общения</h2>
+          <div class="choices" id="setStyles"></div>
+        </div>
+        <div class="panel">
+          <h2>Тема</h2>
+          <p class="fine">Светлая или тёмная включается сама — как в настройках устройства. Отдельной кнопки нет, чтобы не спорить с системой.</p>
+          <div class="row-actions">
+            <button class="text-btn" type="button" id="saveSettings">Сохранить</button>
+            <button class="text-btn" type="button" id="redoOnboard">Пройти знакомство снова</button>
+            <button class="text-btn warn" type="button" id="clearChat">Очистить чат</button>
+          </div>
+        </div>
       </div>
-      <div id="chatAnswer" style="display:none;margin-top:16px;padding:15px 17px;border-radius:16px;background:rgba(129,116,238,.08);font-size:13px;line-height:1.7;white-space:pre-wrap"></div>
-      <div class="chat-hint">Boom может ошибаться. Важную информацию лучше перепроверять.</div>
     </section>
   </main>
 </div>
 
-<!-- ===== BOOM VOICE SCREEN ===== -->
-<div class="voice-screen" id="voiceScreen" aria-hidden="true">
+<div class="onboard" id="onboard" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+  <div class="onboard-card">
+    <div class="steps" id="onSteps"></div>
+    <div id="onMascot"></div>
+    <div id="onBody"></div>
+  </div>
+</div>
+
+<div class="voice" id="voice" role="dialog" aria-modal="true" aria-hidden="true">
   <div class="voice-card">
-    <div class="voice-top">
-      <span class="voice-title">BOOM VOICE</span>
-      <button class="voice-close" onclick="closeVoice()" aria-label="Закрыть">×</button>
-    </div>
+    <div class="voice-top"><b>BOOM VOICE</b><button class="voice-close" type="button" id="voiceClose" aria-label="Закрыть">×</button></div>
     <div>
-      <div class="voice-mascot" id="voiceMascot">
-        <div class="boom-mascot">
-          <div class="mascot-shine"></div>
-          <div class="mascot-face"><span></span><span></span></div>
-          <div class="mascot-smile"></div>
-        </div>
-      </div>
-      <div class="voice-status" id="voiceStatus">Я тебя слушаю</div>
-      <div class="voice-description" id="voiceDescription">Нажми на микрофон и говори. Распознавание речи зависит от поддержки браузера.</div>
+      <div class="voice-orb" id="voiceOrb"></div>
+      <h3 id="voiceStatus">Я слушаю</h3>
+      <p id="voiceText">Нажми микрофон и говори. Ответ появится здесь и в чате.</p>
     </div>
-    <div>
-      <div class="voice-controls">
-        <button class="voice-control" id="voiceMic" onclick="toggleVoiceMic()" aria-label="Микрофон">🎙</button>
-        <button class="voice-control end" onclick="closeVoice()" aria-label="Завершить">☎</button>
-        <button class="voice-control" onclick="repeatVoiceHelp()" aria-label="Подсказка">?</button>
-      </div>
-      <div class="voice-bottom-note">Голосовой интерфейс Boom · подключение ИИ будет добавлено отдельно</div>
+    <div class="voice-controls">
+      <button class="voice-control" type="button" id="voiceMic" aria-label="Микрофон">🎙</button>
+      <button class="voice-control end" type="button" id="voiceEnd" aria-label="Завершить">☎</button>
     </div>
   </div>
 </div>
-<!-- ===== END BOOM VOICE SCREEN ===== -->
-<div class="toast" id="toast"></div>
 
 <script>
-let toastTimer;
-function showToast(message) {
-  const toast = document.getElementById('toast');
-  toast.textContent = message;
-  toast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
-}
-function fillChat(text) {
-  const input = document.getElementById('message');
-  input.value = text;
-  input.focus();
-}
-const BOOM_API_URL = 'https://boom-ai-server.qazxcvbnmlp-ru111.workers.dev/';
+const API = "https://boom-ai-server.qazxcvbnmlp-ru111.workers.dev/";
+const PROFILE_KEY = "boom.profile.v2";
+const THREAD_KEY = "boom.thread.v2";
+const STYLES = [
+  { id: "cute", title: "Мило", text: "Мягко и тепло" },
+  { id: "friendly", title: "Дружелюбно", text: "Легко, на «ты»" },
+  { id: "smart", title: "Умно", text: "Ясно и спокойно" },
+  { id: "brief", title: "Кратко", text: "Без лишней воды" },
+  { id: "humor", title: "С юмором", text: "Легко, но по делу" },
+  { id: "support", title: "Поддерживающе", text: "Бережно и тепло" }
+];
+const STYLE_TEXT = {
+  cute: "мило и тепло, мягко, можно ласковые обращения, без чрезмерного сюсюканья",
+  friendly: "дружелюбно, на «ты», живо и просто",
+  smart: "умно, ясно и спокойно, без воды",
+  brief: "кратко и по делу, без длинных вступлений",
+  humor: "с лёгким юмором, но по существу",
+  support: "тепло и поддерживающе, бережно"
+};
+const QUICK = [
+  ["Придумать идею", "Один понятный шаг", "Придумай одну идею, которую реально сделать сегодня, и скажи, с чего начать."],
+  ["Объяснить просто", "Сложную тему", "Объясни простыми словами, как устроен интернет. Коротко, как другу."],
+  ["План на день", "Пять спокойных пунктов", "Составь спокойный план на сегодня из пяти коротких пунктов."],
+  ["Вдохновение", "Посмотреть иначе", "Дай три тёплые идеи, как провести ближайший вечер."]
+];
+const RECO = [
+  ["ИДЕИ", "Что хочется сделать", "Необычный маленький проект", "Предложи один необычный маленький проект и почему он может зацепить."],
+  ["ЛЮБОПЫТСТВО", "Узнать новое", "Пять коротких фактов", "Расскажи три удивительных факта. Коротко и без выдумок."],
+  ["ФОКУС", "Больше успевать", "Один полезный приём", "Дай один рабочий приём, как меньше отвлекаться днём."]
+];
+
+let profile = loadProfile();
+let thread = loadThread();
 let sending = false;
-async function sendMessage() {
-  const input = document.getElementById('message');
-  const answerBox = document.getElementById('chatAnswer');
-  const message = input.value.trim();
-  if (!message || sending) return;
-  sending = true;
-  answerBox.style.display = 'block';
-  answerBox.textContent = 'Boom думает…';
-  input.disabled = true;
+let clearArmed = false;
+let onboardStep = 0;
+let draftName = "";
+let draftStyle = "friendly";
+let recognition = null;
+let listening = false;
+let heardFinal = false;
+
+function loadProfile() {
   try {
-    const response = await fetch(BOOM_API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({ message })
+    const data = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+    if (data && data.onboarded && typeof data.name === "string") {
+      return { name: data.name.slice(0, 32), style: STYLE_TEXT[data.style] ? data.style : "friendly", onboarded: true };
+    }
+  } catch (error) {}
+  return null;
+}
+function loadThread() {
+  try {
+    const data = JSON.parse(localStorage.getItem(THREAD_KEY) || "[]");
+    if (!Array.isArray(data)) return [];
+    return data.filter(function (item) {
+      return item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string";
+    }).slice(-60);
+  } catch (error) { return []; }
+}
+function saveProfile() { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
+function saveThread() { localStorage.setItem(THREAD_KEY, JSON.stringify(thread.slice(-60))); }
+function $(id) { return document.getElementById(id); }
+function styleMeta(id) { return STYLES.filter(function (item) { return item.id === id; })[0] || STYLES[1]; }
+function mascot() {
+  return '<div class="mascot" aria-hidden="true"><div class="mascot-shine"></div><div class="mascot-face"><span></span><span></span></div><div class="mascot-smile"></div><div class="mascot-star">✦</div></div>';
+}
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 5) return "Доброй ночи";
+  if (hour < 12) return "Доброе утро";
+  if (hour < 18) return "Добрый день";
+  return "Добрый вечер";
+}
+function resize(area) {
+  area.style.height = "auto";
+  area.style.height = Math.min(area.scrollHeight, 120) + "px";
+}
+
+function setView(name) {
+  ["home", "chat", "settings"].forEach(function (id) {
+    $("view-" + id).classList.toggle("active", id === name);
+  });
+  document.querySelectorAll("[data-nav]").forEach(function (button) {
+    button.classList.toggle("active", button.dataset.nav === name);
+  });
+  if (name === "chat") renderThread();
+  if (name === "settings") fillSettings();
+}
+function paintIdentity() {
+  const name = profile ? profile.name : "Boom";
+  $("sideName").textContent = name;
+  $("avatar").textContent = (name.trim()[0] || "B").toUpperCase();
+  $("hello").textContent = profile ? greeting() + ", " + profile.name + "." : "Привет.";
+  $("helloText").textContent = profile
+    ? "Я рядом. Можешь спросить, попросить план или просто поговорить."
+    : "Давай сначала познакомимся.";
+  const last = thread.filter(function (item) { return item.role === "user"; }).slice(-1)[0];
+  $("continueBtn").classList.toggle("show", !!last);
+  $("continueText").textContent = last ? last.content.slice(0, 80) : "";
+}
+function renderThread() {
+  const box = $("messages");
+  box.replaceChildren();
+  if (!thread.length && !sending) {
+    const empty = document.createElement("div");
+    empty.className = "empty-chat";
+    const title = document.createElement("strong");
+    title.textContent = profile ? profile.name + ", я здесь." : "Напиши что угодно.";
+    const text = document.createElement("div");
+    text.textContent = "Ответ придёт в этот чат. История сохранится на устройстве.";
+    empty.append(title, text);
+    box.append(empty);
+  }
+  thread.forEach(function (item) {
+    const node = document.createElement("div");
+    node.className = "msg " + (item.role === "user" ? "user" : "bot") + (item.error ? " error" : "");
+    node.textContent = item.content;
+    box.append(node);
+  });
+  if (sending) {
+    const wait = document.createElement("div");
+    wait.className = "msg bot";
+    wait.innerHTML = '<span class="dots" aria-label="Boom печатает"><i></i><i></i><i></i></span>';
+    box.append(wait);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+function choiceButtons(container, current, onPick) {
+  container.replaceChildren();
+  STYLES.forEach(function (item) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice" + (item.id === current ? " selected" : "");
+    const title = document.createElement("b");
+    title.textContent = item.title;
+    const text = document.createElement("span");
+    text.textContent = item.text;
+    button.append(title, text);
+    button.addEventListener("click", function () { onPick(item.id); });
+    container.append(button);
+  });
+}
+function fillSettings() {
+  if (!profile) return;
+  $("setName").value = profile.name;
+  drawSetStyles(profile.style);
+}
+function drawSetStyles(current) {
+  choiceButtons($("setStyles"), current, function (id) {
+    profile.style = id;
+    saveProfile();
+    drawSetStyles(id);
+  });
+}
+
+function buildMessage(history, userText) {
+  const style = STYLE_TEXT[profile.style] || STYLE_TEXT.friendly;
+  const lines = history.map(function (item) {
+    return (item.role === "user" ? "Пользователь" : "Boom") + ": " + item.content;
+  }).join("\n");
+  return [
+    "Меня зовут " + profile.name + ". Общайся так: " + style + ". Иногда называй по имени, не в каждой фразе.",
+    "Отвечай по-русски, естественно, обычно в нескольких предложениях. Не начинай с «Конечно» и не повторяй мой вопрос. Если не уверен — скажи прямо.",
+    lines ? "Переписка:\n" + lines : "",
+    userText
+  ].filter(Boolean).join("\n\n").slice(0, 11000);
+}
+async function askModel(history, userText) {
+  const controller = new AbortController();
+  const timer = setTimeout(function () { controller.abort(); }, 35000);
+  try {
+    const response = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify({
+        message: buildMessage(history, userText),
+        profile: { name: profile.name, style: profile.style },
+        messages: history.concat([{ role: "user", content: userText.slice(0, 2000) }]).slice(-10)
+      }),
+      signal: controller.signal
     });
     const raw = await response.text();
-    let data;
-    try { data = JSON.parse(raw); }
-    catch (error) { throw new Error('Сервер вернул некорректный ответ (HTTP ' + response.status + ')'); }
-    if (!response.ok) throw new Error(data.error || 'Ошибка сервера ' + response.status);
-    answerBox.textContent = data.answer || 'Boom пока не вернул текстовый ответ.';
-    input.value = '';
+    let data = {};
+    try { data = JSON.parse(raw); } catch (error) { throw new Error("Сервер ответил не текстом."); }
+    if (!response.ok || !data.answer) throw new Error(data.error || "Не получилось ответить.");
+    return String(data.answer).trim();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function submit(text) {
+  const value = String(text || "").trim();
+  if (!value || sending || !profile) return;
+  const history = thread.filter(function (item) { return !item.error; }).slice(-8).map(function (item) {
+    return { role: item.role, content: item.content.slice(0, 1500) };
+  });
+  thread.push({ role: "user", content: value.slice(0, 4000) });
+  saveThread();
+  sending = true;
+  setView("chat");
+  $("chatInput").value = "";
+  resize($("chatInput"));
+  renderThread();
+  paintIdentity();
+  try {
+    const answer = await askModel(history, value);
+    thread.push({ role: "assistant", content: answer });
+    saveThread();
+    if ($("voice").classList.contains("show")) {
+      $("voiceStatus").textContent = "Вот мой ответ";
+      $("voiceText").textContent = answer;
+    }
   } catch (error) {
-    answerBox.textContent = 'Не удалось получить ответ: ' + error.message;
+    const message = error.name === "AbortError"
+      ? "Ответ затянулся. Напиши ещё раз — я попробую короче."
+      : (error.message || "Нет связи с Boom.");
+    thread.push({ role: "assistant", content: message, error: true });
+    saveThread();
+    if ($("voice").classList.contains("show")) {
+      $("voiceStatus").textContent = "Не вышло";
+      $("voiceText").textContent = message;
+    }
   } finally {
     sending = false;
-    input.disabled = false;
-    input.focus();
+    renderThread();
+    paintIdentity();
   }
 }
-function handleComposerKey(event) {
-  if (event.key === 'Enter' && !event.shiftKey) {
-    event.preventDefault();
-    sendMessage();
+
+function renderOnboard() {
+  $("onSteps").replaceChildren();
+  for (let i = 0; i < 3; i++) {
+    const dot = document.createElement("i");
+    if (i === onboardStep) dot.className = "on";
+    $("onSteps").append(dot);
   }
+  $("onMascot").innerHTML = mascot();
+  const body = $("onBody");
+  body.replaceChildren();
+  const title = document.createElement("h2");
+  title.id = "onboardTitle";
+  const lead = document.createElement("div");
+  lead.className = "lead";
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "primary";
+  if (onboardStep === 0) {
+    title.textContent = "Привет, я Boom.";
+    lead.textContent = "Спрошу, как тебя зовут и как тебе комфортнее общаться. Это останется только на твоём устройстве.";
+    next.textContent = "Давай познакомимся";
+    next.addEventListener("click", function () { onboardStep = 1; renderOnboard(); });
+  } else if (onboardStep === 1) {
+    title.textContent = "Как тебя зовут?";
+    lead.textContent = "Буду обращаться так, как ты напишешь. Можно имя или то, как тебя называют.";
+    const input = document.createElement("input");
+    input.className = "field";
+    input.maxLength = 32;
+    input.placeholder = "Например, Аня";
+    input.value = draftName;
+    input.addEventListener("input", function () { draftName = input.value; });
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") { event.preventDefault(); next.click(); }
+    });
+    next.textContent = "Дальше";
+    next.addEventListener("click", function () {
+      draftName = input.value.trim().slice(0, 32);
+      if (!draftName) { input.focus(); input.placeholder = "Напиши имя"; return; }
+      onboardStep = 2;
+      renderOnboard();
+    });
+    body.append(title, lead, input, next);
+    setTimeout(function () { input.focus(); }, 30);
+    return;
+  } else {
+    title.textContent = "Как общаться?";
+    lead.textContent = "Выбери тон. Потом его можно сменить в настройках.";
+    const choices = document.createElement("div");
+    choices.className = "choices";
+    choiceButtons(choices, draftStyle, function (id) {
+      draftStyle = id;
+      renderOnboard();
+    });
+    next.textContent = "Начать с " + (draftName || "тобой");
+    next.addEventListener("click", finishOnboard);
+    body.append(title, lead, choices, next);
+    return;
+  }
+  body.append(title, lead, next);
 }
-let boomRecognition = null;
-let boomListening = false;
+function finishOnboard() {
+  const name = draftName.trim().slice(0, 32);
+  if (!name) { onboardStep = 1; renderOnboard(); return; }
+  profile = { name: name, style: draftStyle || "friendly", onboarded: true };
+  saveProfile();
+  if (!thread.length) {
+    thread.push({
+      role: "assistant",
+      content: "Привет, " + name + ". Я Boom. Буду общаться " + styleMeta(profile.style).text.toLowerCase() + ". О чём поговорим?"
+    });
+    saveThread();
+  }
+  $("onboard").classList.remove("show");
+  paintIdentity();
+  renderThread();
+}
+function openOnboard(reset) {
+  if (reset) {
+    onboardStep = 0;
+    draftName = profile ? profile.name : "";
+    draftStyle = profile ? profile.style : "friendly";
+  }
+  $("onboard").classList.add("show");
+  renderOnboard();
+}
+
 function openVoice() {
-  const screen = document.getElementById('voiceScreen');
-  screen.classList.add('visible');
-  screen.setAttribute('aria-hidden', 'false');
-  document.getElementById('voiceStatus').textContent = 'Я тебя слушаю';
-  document.getElementById('voiceDescription').textContent = 'Нажми на микрофон и говори. Распознавание зависит от браузера.';
+  $("voice").classList.add("show");
+  $("voice").setAttribute("aria-hidden", "false");
+  $("voiceStatus").textContent = "Я слушаю";
+  $("voiceText").textContent = "Нажми микрофон и говори. Ответ появится здесь и в чате.";
 }
 function closeVoice() {
-  stopVoiceRecognition();
-  const screen = document.getElementById('voiceScreen');
-  screen.classList.remove('visible');
-  screen.setAttribute('aria-hidden', 'true');
+  stopVoice();
+  $("voice").classList.remove("show");
+  $("voice").setAttribute("aria-hidden", "true");
 }
-function repeatVoiceHelp() {
-  document.getElementById('voiceDescription').textContent = 'Нажми на микрофон, чтобы начать распознавание речи. Голосовые ответы Boom подключим следующим этапом.';
+function stopVoice() {
+  if (recognition) {
+    try { recognition.onend = null; recognition.stop(); } catch (error) {}
+    recognition = null;
+  }
+  listening = false;
+  $("voiceOrb").classList.remove("hot");
+  $("voiceMic").classList.remove("on");
 }
-function toggleVoiceMic() {
-  if (boomListening) { stopVoiceRecognition(); return; }
+function toggleVoice() {
+  if (listening) { stopVoice(); $("voiceStatus").textContent = "На паузе"; return; }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    document.getElementById('voiceStatus').textContent = 'Микрофон недоступен';
-    document.getElementById('voiceDescription').textContent = 'Этот браузер не поддерживает распознавание речи. Попробуй Chrome или Safari.';
+    $("voiceStatus").textContent = "Микрофон недоступен";
+    $("voiceText").textContent = "Этот браузер не распознаёт речь. Попробуй Chrome или Safari, либо напиши в чате.";
+    return;
+  }
+  if (sending) {
+    $("voiceText").textContent = "Секунду, я ещё отвечаю на прошлое.";
     return;
   }
   try {
-    boomRecognition = new SpeechRecognition();
-    boomRecognition.lang = 'ru-RU';
-    boomRecognition.continuous = true;
-    boomRecognition.interimResults = true;
-    boomRecognition.onstart = () => {
-      boomListening = true;
-      document.getElementById('voiceStatus').textContent = 'Слушаю…';
-      document.getElementById('voiceDescription').textContent = 'Говори — распознанный текст появится здесь.';
-      document.getElementById('voiceMascot').classList.add('listening');
-      document.getElementById('voiceMic').classList.add('muted');
+    recognition = new SpeechRecognition();
+    recognition.lang = "ru-RU";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    heardFinal = false;
+    recognition.onstart = function () {
+      listening = true;
+      $("voiceStatus").textContent = "Слушаю…";
+      $("voiceText").textContent = "Говори.";
+      $("voiceOrb").classList.add("hot");
+      $("voiceMic").classList.add("on");
     };
-    boomRecognition.onresult = event => {
-      let transcript = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) transcript += event.results[i][0].transcript;
-      document.getElementById('voiceDescription').textContent = transcript || 'Слушаю…';
-      if (event.results[event.results.length - 1].isFinal && transcript.trim()) {
-        document.getElementById('voiceStatus').textContent = 'Я услышал';
-        fillChat(transcript.trim());
+    recognition.onresult = function (event) {
+      let text = "";
+      for (let i = 0; i < event.results.length; i++) text += event.results[i][0].transcript;
+      $("voiceText").textContent = text || "Слушаю…";
+      const last = event.results[event.results.length - 1];
+      if (last.isFinal && text.trim() && !heardFinal) {
+        heardFinal = true;
+        $("voiceStatus").textContent = "Думаю…";
+        submit(text.trim());
       }
     };
-    boomRecognition.onerror = event => {
-      document.getElementById('voiceStatus').textContent = 'Не удалось распознать речь';
-      document.getElementById('voiceDescription').textContent = event.error === 'not-allowed' ? 'Разреши доступ к микрофону в настройках браузера.' : 'Проверь интернет и разрешение на микрофон.';
-      stopVoiceRecognition();
+    recognition.onerror = function (event) {
+      $("voiceStatus").textContent = "Не расслышал";
+      $("voiceText").textContent = event.error === "not-allowed"
+        ? "Разреши микрофон в браузере."
+        : "Проверь микрофон и интернет.";
     };
-    boomRecognition.onend = () => {
-      boomListening = false;
-      document.getElementById('voiceMascot').classList.remove('listening');
-      document.getElementById('voiceMic').classList.remove('muted');
+    recognition.onend = function () {
+      listening = false;
+      $("voiceOrb").classList.remove("hot");
+      $("voiceMic").classList.remove("on");
     };
-    boomRecognition.start();
+    recognition.start();
   } catch (error) {
-    document.getElementById('voiceStatus').textContent = 'Не получилось включить микрофон';
-    stopVoiceRecognition();
+    $("voiceStatus").textContent = "Не включился микрофон";
   }
 }
-function stopVoiceRecognition() {
-  if (boomRecognition) { try { boomRecognition.stop(); } catch (error) {} boomRecognition = null; }
-  boomListening = false;
-  document.getElementById('voiceMascot').classList.remove('listening');
-  document.getElementById('voiceMic').classList.remove('muted');
+
+function bootHome() {
+  $("heroMascot").innerHTML = mascot();
+  $("voiceOrb").innerHTML = mascot();
+  const quick = $("quickGrid");
+  QUICK.forEach(function (item) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "quick";
+    button.innerHTML = '<div class="quick-ico">✦</div>';
+    const title = document.createElement("strong");
+    title.textContent = item[0];
+    const text = document.createElement("small");
+    text.textContent = item[1];
+    button.append(title, text);
+    button.addEventListener("click", function () { submit(item[2]); });
+    quick.append(button);
+  });
+  const reco = $("recoGrid");
+  RECO.forEach(function (item) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "reco";
+    const tag = document.createElement("div");
+    tag.className = "tag";
+    tag.textContent = item[0];
+    const title = document.createElement("h3");
+    title.textContent = item[1];
+    const text = document.createElement("p");
+    text.textContent = item[2];
+    button.append(tag, title, text);
+    button.addEventListener("click", function () { submit(item[3]); });
+    reco.append(button);
+  });
+  $("dateText").textContent = new Date().toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
 }
-const date = new Date();
-document.getElementById('dateText').textContent = date.toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'});
-</script></body>
+
+document.querySelectorAll("[data-nav]").forEach(function (button) {
+  button.addEventListener("click", function () { setView(button.dataset.nav); });
+});
+$("continueBtn").addEventListener("click", function () { setView("chat"); });
+$("chatForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+  submit($("chatInput").value);
+});
+$("chatInput").addEventListener("input", function () { resize($("chatInput")); });
+$("chatInput").addEventListener("keydown", function (event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    submit($("chatInput").value);
+  }
+});
+$("voiceOpen").addEventListener("click", openVoice);
+$("voiceClose").addEventListener("click", closeVoice);
+$("voiceEnd").addEventListener("click", closeVoice);
+$("voiceMic").addEventListener("click", toggleVoice);
+$("saveSettings").addEventListener("click", function () {
+  if (!profile) return;
+  const name = $("setName").value.trim().slice(0, 32);
+  if (!name) { $("setName").focus(); return; }
+  profile.name = name;
+  saveProfile();
+  paintIdentity();
+  $("saveSettings").textContent = "Сохранено";
+  setTimeout(function () { $("saveSettings").textContent = "Сохранить"; }, 1400);
+});
+$("redoOnboard").addEventListener("click", function () { openOnboard(true); });
+$("clearChat").addEventListener("click", function () {
+  if (!clearArmed) {
+    clearArmed = true;
+    $("clearChat").textContent = "Точно очистить?";
+    setTimeout(function () { clearArmed = false; $("clearChat").textContent = "Очистить чат"; }, 2500);
+    return;
+  }
+  thread = [];
+  saveThread();
+  clearArmed = false;
+  $("clearChat").textContent = "Очистить чат";
+  renderThread();
+  paintIdentity();
+});
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") closeVoice();
+});
+
+bootHome();
+paintIdentity();
+if (!profile) openOnboard(true);
+else fillSettings();
+</script>
+</body>
 </html>
