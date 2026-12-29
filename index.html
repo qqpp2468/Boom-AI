@@ -601,7 +601,7 @@ async function askModel(history, userText) {
 async function submit(text) {
   const value = String(text || "").trim();
   if (!value || sending || !profile) return;
-  const history = thread.filter(function (item) { return !item.error; }).slice(-8).map(function (item) {
+  const history = thread.filter(function (item) { return !item.error; }).slice(-15).map(function (item) {
     return { role: item.role, content: item.content.slice(0, 1500) };
   });
   thread.push({ role: "user", content: value.slice(0, 4000) });
