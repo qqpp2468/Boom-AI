@@ -266,8 +266,8 @@ button, input, textarea { border: 0; background: none; }
   position: fixed; inset: 0; z-index: 30; display: none; place-items: center; padding: 20px;
   background: rgba(10,10,18,.48);
 }
-
-
+.onboard.show { display: grid; }
+.onboard-card {
   width: min(460px, 100%); border-radius: 32px; padding: 26px 22px 22px; text-align: center;
   background: #f6f5fb; border: 1px solid var(--line);
   box-shadow: var(--shadow), inset 0 1px 0 var(--sheen);
@@ -276,6 +276,7 @@ button, input, textarea { border: 0; background: none; }
 @media (prefers-color-scheme: dark) {
   .onboard-card { background: #17171f; }
 }
+.onboard-card .mascot { margin: 0 auto 14px; }
 
 .onboard h2 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.05em; }
 .onboard .lead { color: var(--muted); font-size: 14px; line-height: 1.5; }
