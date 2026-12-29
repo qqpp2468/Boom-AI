@@ -56,6 +56,10 @@ workflows:
           cd build/ipa
           /usr/bin/zip -qry ../../Boom-AI-iOS-unsigned.ipa Payload
           test -s ../../Boom-AI-iOS-unsigned.ipa
+          cd ../..
+          /usr/bin/zip -j -q Boom-AI-iOS-unsigned.zip Boom-AI-iOS-unsigned.ipa
+          test -s Boom-AI-iOS-unsigned.zip
     artifacts:
       - Boom-AI-iOS-unsigned.ipa
+      - Boom-AI-iOS-unsigned.zip
       - /tmp/xcodebuild_logs/*.log
