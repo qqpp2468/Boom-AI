@@ -1,0 +1,44 @@
+workflows:
+  boom-ios:
+    name: Boom AI — iOS unsigned IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Build web app
+        script: |
+          npm run build:web
+          test -f www/index.html
+      - name: Generate and sync iOS project
+        script: |
+          npx cap add ios
+          npx cap sync ios
+          test -d ios/App/App.xcodeproj
+      - name: Build unsigned iOS app
+        script: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package unsigned IPA
+        script: |
+          APP_PATH="build/ios/Build/Products/Release-iphoneos/App.app"
+          test -d "$APP_PATH"
+          mkdir -p build/ipa/Payload
+          ditto "$APP_PATH" build/ipa/Payload/App.app
+          cd build/ipa
+          /usr/bin/zip -qry ../../Boom-AI-iOS-unsigned.ipa Payload
+          test -s ../../Boom-AI-iOS-unsigned.ipa
+    artifacts:
+      - Boom-AI-iOS-unsigned.ipa
+      - /tmp/xcodebuild_logs/*.log
