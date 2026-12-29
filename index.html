@@ -227,6 +227,13 @@ button, input, textarea { border: 0; background: none; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .text-btn { padding: 10px 12px; border-radius: 14px; background: var(--field); border: 1px solid var(--line-soft); }
 .text-btn.warn { color: var(--danger); }
+.memory-add { display: grid; gap: 8px; }
+.memory-add textarea { width: 100%; min-height: 76px; resize: vertical; border-radius: 16px; padding: 12px 14px; background: var(--field); border: 1px solid var(--line-soft); }
+.memory-list { display: grid; gap: 8px; margin-top: 12px; }
+.memory-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 15px; background: var(--field); border: 1px solid var(--line-soft); }
+.memory-item span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.memory-item button { color: var(--danger); padding: 2px 5px; font-size: 18px; line-height: 1; }
+.memory-empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
 .mascot {
   position: relative; width: 118px; height: 118px; border-radius: 50%;
   background:
@@ -381,6 +388,18 @@ button, input, textarea { border: 0; background: none; }
           <div class="choices" id="setStyles"></div>
         </div>
         <div class="panel">
+          <h2>Память Бума</h2>
+          <p>Здесь хранятся факты, которые Boom может учитывать в будущих разговорах. Пока память хранится только в этом браузере на этом устройстве. Добавляй только то, что действительно хочешь сохранить.</p>
+          <div class="memory-add">
+            <textarea id="memoryInput" maxlength="240" placeholder="Например: Я учусь в 9 классе и готовлюсь к ОГЭ."></textarea>
+            <div class="row-actions">
+              <button class="text-btn" type="button" id="addMemory">Добавить в память</button>
+              <button class="text-btn warn" type="button" id="clearMemory">Очистить память</button>
+            </div>
+          </div>
+          <div class="memory-list" id="memoryList"></div>
+        </div>
+        <div class="panel">
           <h2>Тема</h2>
           <p class="fine">Светлая или тёмная включается сама — как в настройках устройства. Отдельной кнопки нет, чтобы не спорить с системой.</p>
           <div class="row-actions">
@@ -421,6 +440,7 @@ button, input, textarea { border: 0; background: none; }
 const API = "https://boom-ai-server.qazxcvbnmlp-ru111.workers.dev/";
 const PROFILE_KEY = "boom.profile.v2";
 const THREAD_KEY = "boom.thread.v2";
+const MEMORY_KEY = "boom.memory.v1";
 const STYLES = [
   { id: "cute", title: "Мило", text: "Мягко и тепло" },
   { id: "friendly", title: "Дружелюбно", text: "Легко, на «ты»" },
@@ -451,6 +471,7 @@ const RECO = [
 
 let profile = loadProfile();
 let thread = loadThread();
+let memories = loadMemories();
 let sending = false;
 let clearArmed = false;
 let onboardStep = 0;
@@ -480,6 +501,57 @@ function loadThread() {
 }
 function saveProfile() { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
 function saveThread() { localStorage.setItem(THREAD_KEY, JSON.stringify(thread.slice(-60))); }
+function loadMemories() {
+  try {
+    const data = JSON.parse(localStorage.getItem(MEMORY_KEY) || "[]");
+    if (!Array.isArray(data)) return [];
+    return data.filter(function (item) { return typeof item === "string" && item.trim(); })
+      .map(function (item) { return item.trim().slice(0, 240); }).slice(0, 40);
+  } catch (error) { return []; }
+}
+function saveMemories() {
+  memories = memories.slice(0, 40);
+  localStorage.setItem(MEMORY_KEY, JSON.stringify(memories));
+}
+function addMemory(value) {
+  const fact = String(value || "").trim().slice(0, 240);
+  if (!fact) return false;
+  if (memories.some(function (item) { return item.toLocaleLowerCase() === fact.toLocaleLowerCase(); })) return false;
+  if (memories.length >= 40) memories.shift();
+  memories.push(fact);
+  saveMemories();
+  renderMemories();
+  return true;
+}
+function renderMemories() {
+  const list = $("memoryList");
+  if (!list) return;
+  list.replaceChildren();
+  if (!memories.length) {
+    const empty = document.createElement("div");
+    empty.className = "memory-empty";
+    empty.textContent = "Пока здесь ничего нет. Добавь первый факт выше.";
+    list.append(empty);
+    return;
+  }
+  memories.forEach(function (fact, index) {
+    const item = document.createElement("div");
+    item.className = "memory-item";
+    const text = document.createElement("span");
+    text.textContent = fact;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Удалить воспоминание");
+    remove.addEventListener("click", function () {
+      memories.splice(index, 1);
+      saveMemories();
+      renderMemories();
+    });
+    item.append(text, remove);
+    list.append(item);
+  });
+}
 function $(id) { return document.getElementById(id); }
 function styleMeta(id) { return STYLES.filter(function (item) { return item.id === id; })[0] || STYLES[1]; }
 function mascot() {
@@ -565,6 +637,7 @@ function fillSettings() {
   if (!profile) return;
   $("setName").value = profile.name;
   drawSetStyles(profile.style);
+  renderMemories();
 }
 function drawSetStyles(current) {
   choiceButtons($("setStyles"), current, function (id) {
@@ -584,7 +657,7 @@ async function askModel(history, userText) {
       headers: { "Content-Type": "text/plain;charset=UTF-8" },
       body: JSON.stringify({
         message: userText.slice(0, 4000),
-        profile: { name: profile.name, style: profile.style },
+        profile: { name: profile.name, style: profile.style, memory: memories.slice(-20) },
         messages: conversation
       }),
       signal: controller.signal
@@ -851,6 +924,29 @@ $("voiceOpen").addEventListener("click", openVoice);
 $("voiceClose").addEventListener("click", closeVoice);
 $("voiceEnd").addEventListener("click", closeVoice);
 $("voiceMic").addEventListener("click", toggleVoice);
+$("addMemory").addEventListener("click", function () {
+  const input = $("memoryInput");
+  const value = input.value.trim();
+  if (!value) { input.focus(); return; }
+  if (addMemory(value)) {
+    input.value = "";
+    $("addMemory").textContent = "Добавлено";
+    setTimeout(function () { $("addMemory").textContent = "Добавить в память"; }, 1300);
+  } else {
+    $("addMemory").textContent = "Уже есть или память заполнена";
+    setTimeout(function () { $("addMemory").textContent = "Добавить в память"; }, 1600);
+  }
+});
+$("memoryInput").addEventListener("keydown", function (event) {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") $("addMemory").click();
+});
+$("clearMemory").addEventListener("click", function () {
+  if (!memories.length) return;
+  if (!window.confirm("Удалить все сохранённые факты из памяти Boom?")) return;
+  memories = [];
+  saveMemories();
+  renderMemories();
+});
 $("saveSettings").addEventListener("click", function () {
   if (!profile) return;
   const name = $("setName").value.trim().slice(0, 32);
