@@ -98,18 +98,44 @@ export default {
       const model = hasImage
         ? "@cf/meta/llama-3.2-11b-vision-instruct"
         : "@cf/zai-org/glm-4.7-flash";
+      let modelMessages = [{ role: "system", content: system }, ...messages];
+
+      // Use the current multimodal message format for Vision.
+      // image_url.url must contain a data: URL, not a remote HTTP URL.
+      if (hasImage) {
+        modelMessages = modelMessages.map((item, index) => {
+          if (index !== modelMessages.length - 1 || item.role !== "user") return item;
+          return {
+            role: "user",
+            content: [
+              { type: "text", text: item.content },
+              { type: "image_url", image_url: { url: image } }
+            ]
+          };
+        });
+      }
+
       const modelInput = {
-        messages: [{ role: "system", content: system }, ...messages],
-        max_tokens: hasImage ? 700 : 800,
+        messages: modelMessages,
+        max_tokens: hasImage ? 900 : 800,
         temperature: 0.55
       };
-      if (hasImage) modelInput.image = image;
-      else {
+      if (!hasImage) {
         modelInput.max_completion_tokens = 800;
         modelInput.reasoning_effort = null;
         modelInput.chat_template_kwargs = { enable_thinking: false };
       }
-      const result = await env.AI.run(model, modelInput);
+
+      let result;
+      try {
+        result = await env.AI.run(model, modelInput);
+      } catch (error) {
+        console.error("Boom Workers AI error:", error);
+        return reply({
+          error: "Ошибка модели" + (hasImage ? " при анализе фото" : "") + ": " +
+            clean(error && error.message ? error.message : "неизвестная ошибка", 300)
+        }, 502);
+      }
 
       const answer = String(
         (typeof result?.response === "string" && result.response) ||
