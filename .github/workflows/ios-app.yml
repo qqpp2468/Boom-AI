@@ -14,15 +14,10 @@ on:
       - "scripts/**"
       - ".github/workflows/ios-app.yml"
 
-# Do not cancel an iOS build just because another commit arrives.
-concurrency:
-  group: boom-ios-build
-  cancel-in-progress: false
-
 jobs:
   build:
     name: Build unsigned iOS IPA
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 45
 
     steps:
