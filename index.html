@@ -574,29 +574,18 @@ function drawSetStyles(current) {
   });
 }
 
-function buildMessage(history, userText) {
-  const style = STYLE_TEXT[profile.style] || STYLE_TEXT.friendly;
-  const lines = history.map(function (item) {
-    return (item.role === "user" ? "Пользователь" : "Boom") + ": " + item.content;
-  }).join("\n");
-  return [
-    "Меня зовут " + profile.name + ". Общайся так: " + style + ". Иногда называй по имени, не в каждой фразе.",
-    "Отвечай по-русски, естественно, обычно в нескольких предложениях. Не начинай с «Конечно» и не повторяй мой вопрос. Если не уверен — скажи прямо.",
-    lines ? "Переписка:\n" + lines : "",
-    userText
-  ].filter(Boolean).join("\n\n").slice(0, 11000);
-}
 async function askModel(history, userText) {
   const controller = new AbortController();
   const timer = setTimeout(function () { controller.abort(); }, 35000);
   try {
+    const conversation = history.concat([{ role: "user", content: userText.slice(0, 4000) }]).slice(-16);
     const response = await fetch(API, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=UTF-8" },
       body: JSON.stringify({
-        message: buildMessage(history, userText),
+        message: userText.slice(0, 4000),
         profile: { name: profile.name, style: profile.style },
-        messages: history.concat([{ role: "user", content: userText.slice(0, 2000) }]).slice(-10)
+        messages: conversation
       }),
       signal: controller.signal
     });
