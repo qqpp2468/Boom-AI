@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e9edf6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07070d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boom">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Boom — твой личный ИИ</title>
 <style>
 :root {
@@ -983,6 +990,15 @@ bootHome();
 paintIdentity();
 if (!profile) openOnboard(true);
 else fillSettings();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function (error) {
+      console.warn("Boom app offline support:", error);
+    });
+  });
+}
 </script>
 </body>
 </html>
