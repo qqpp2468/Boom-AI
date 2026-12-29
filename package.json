@@ -1,15 +1,17 @@
 {
-  "name": "boom-ai-android",
+  "name": "boom-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "Android app wrapper for Boom AI",
+  "description": "Boom AI mobile app",
   "scripts": {
     "build:web": "node scripts/prepare-web.mjs",
-    "build:android": "npm run build:web && cap sync android"
+    "build:android": "npm run build:web && cap sync android",
+    "build:ios": "npm run build:web && cap sync ios"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/ios": "^7.4.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
