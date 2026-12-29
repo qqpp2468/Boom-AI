@@ -44,7 +44,7 @@ export default {
 
       const messages = [];
       if (Array.isArray(body.messages)) {
-        for (const item of body.messages.slice(-10)) {
+        for (const item of body.messages.slice(-16)) {
           if (!item || (item.role !== "user" && item.role !== "assistant")) continue;
           const content = clean(item.content, 2000);
           if (!content) continue;
