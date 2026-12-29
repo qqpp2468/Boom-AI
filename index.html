@@ -181,6 +181,11 @@ button, input, textarea { border: 0; background: none; }
 .continue.show { display: flex; }
 .continue b { font-size: 14px; }
 .continue span { color: var(--muted); font-size: 13px; }
+.chat-tools { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; flex-wrap:wrap; }
+.chat-tool-btn { padding:9px 13px; border-radius:14px; background:var(--glass-strong); border:1px solid var(--line); font-size:13px; }
+.chat-history { display:flex; gap:7px; overflow-x:auto; padding:2px 1px 8px; max-width:100%; }
+.chat-history button { flex:0 0 auto; max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:8px 11px; border-radius:13px; color:var(--muted); background:var(--glass); border:1px solid var(--line-soft); font-size:12px; }
+.chat-history button.active { color:var(--ink); background:var(--user); border-color:var(--accent); }
 .messages { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 6px 2px 12px; }
 .empty-chat { margin: auto; text-align: center; color: var(--muted); max-width: 320px; }
 .empty-chat strong { display: block; color: var(--ink); font-size: 22px; letter-spacing: -0.04em; margin: 8px 0; }
@@ -393,6 +398,8 @@ button, input, textarea { border: 0; background: none; }
     </section>
 
     <section id="view-chat" class="view">
+      <div class="chat-tools"><button class="chat-tool-btn" type="button" id="newChat">＋ Новый чат</button><span class="top-note">Твои разговоры</span></div>
+      <div class="chat-history" id="chatHistory" aria-label="История разговоров"></div>
       <div class="messages" id="messages"></div>
       <div class="image-preview" id="imagePreview" hidden>
         <img id="imagePreviewImg" alt="Предпросмотр прикреплённого изображения">
@@ -456,6 +463,7 @@ button, input, textarea { border: 0; background: none; }
 const API = "https://boom-ai-server.qazxcvbnmlp-ru111.workers.dev/";
 const PROFILE_KEY = "boom.profile.v2";
 const THREAD_KEY = "boom.thread.v2";
+const THREADS_KEY = "boom.threads.v1";
 const MEMORY_KEY = "boom.memory.v1";
 const STYLES = [
   { id: "cute", title: "Мило", text: "Мягко и тепло" },
@@ -486,7 +494,9 @@ const RECO = [
 ];
 
 let profile = loadProfile();
-let thread = loadThread();
+let chats = loadChats();
+let activeChatId = window.__boomActiveChatId || (chats.length ? chats[0].id : "");
+let thread = activeChatId && chats.find(function (chat) { return chat.id === activeChatId; }) ? chats.find(function (chat) { return chat.id === activeChatId; }).messages : [];
 let memories = loadMemories();
 let sending = false;
 let clearArmed = false;
@@ -504,17 +514,61 @@ function loadProfile() {
   } catch (error) {}
   return null;
 }
-function loadThread() {
+function cleanMessages(data) {
+  if (!Array.isArray(data)) return [];
+  return data.filter(function (item) { return item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string"; }).slice(-60);
+}
+function chatTitle(messages) {
+  const first = (messages || []).find(function (item) { return item.role === "user"; });
+  return first ? first.content.replace(/^📷 Фото прикреплено\.\s*/, "").slice(0, 42) || "Новый чат" : "Новый чат";
+}
+function loadChats() {
   try {
-    const data = JSON.parse(localStorage.getItem(THREAD_KEY) || "[]");
-    if (!Array.isArray(data)) return [];
-    return data.filter(function (item) {
-      return item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string";
-    }).slice(-60);
-  } catch (error) { return []; }
+    const saved = JSON.parse(localStorage.getItem(THREADS_KEY) || "null");
+    if (saved && Array.isArray(saved.chats) && saved.chats.length) {
+      const valid = saved.chats.filter(function (chat) { return chat && typeof chat.id === "string"; }).map(function (chat) { return { id: chat.id, title: typeof chat.title === "string" ? chat.title : "Новый чат", messages: cleanMessages(chat.messages), updatedAt: Number(chat.updatedAt) || Date.now() }; }).slice(0, 40);
+      if (valid.length) { window.__boomActiveChatId = valid.some(function (c) { return c.id === saved.activeId; }) ? saved.activeId : valid[0].id; return valid.sort(function (a,b) { return b.updatedAt-a.updatedAt; }); }
+    }
+  } catch (error) {}
+  let legacy = [];
+  try { legacy = cleanMessages(JSON.parse(localStorage.getItem(THREAD_KEY) || "[]")); } catch (error) {}
+  const migrated = [{ id: "chat-" + Date.now(), title: chatTitle(legacy), messages: legacy, updatedAt: Date.now() }];
+  window.__boomActiveChatId = migrated[0].id;
+  return migrated;
 }
 function saveProfile() { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
-function saveThread() { localStorage.setItem(THREAD_KEY, JSON.stringify(thread.slice(-60))); }
+function saveChats() {
+  chats = chats.slice().sort(function (a,b) { return b.updatedAt-a.updatedAt; }).slice(0, 40);
+  localStorage.setItem(THREADS_KEY, JSON.stringify({ activeId: activeChatId, chats: chats }));
+}
+function saveThread() {
+  let current = chats.find(function (chat) { return chat.id === activeChatId; });
+  if (!current) { current = { id: activeChatId || "chat-" + Date.now(), title: "Новый чат", messages: [], updatedAt: Date.now() }; activeChatId = current.id; chats.unshift(current); }
+  current.messages = thread.slice(-60); current.title = chatTitle(current.messages); current.updatedAt = Date.now();
+  saveChats(); localStorage.setItem(THREAD_KEY, JSON.stringify(thread.slice(-60)));
+}
+function startNewChat() {
+  if (sending) return;
+  saveThread();
+  const chat = { id: "chat-" + Date.now() + "-" + Math.random().toString(36).slice(2,7), title: "Новый чат", messages: [], updatedAt: Date.now() };
+  chats.unshift(chat); activeChatId = chat.id; thread = []; saveChats();
+  renderThread(); paintIdentity(); setView("chat");
+}
+function switchChat(id) {
+  if (sending || id === activeChatId) return;
+  saveThread();
+  const selected = chats.find(function (chat) { return chat.id === id; }); if (!selected) return;
+  activeChatId = selected.id; thread = selected.messages.slice(); saveChats();
+  renderThread(); paintIdentity();
+}
+function renderChatHistory() {
+  const list = $("chatHistory"); if (!list) return; list.replaceChildren();
+  chats.slice().sort(function (a,b) { return b.updatedAt-a.updatedAt; }).forEach(function (chat) {
+    const button = document.createElement("button"); button.type = "button"; button.textContent = chat.title || "Новый чат";
+    button.className = chat.id === activeChatId ? "active" : ""; button.title = chat.title || "Новый чат";
+    button.addEventListener("click", function () { switchChat(chat.id); }); list.append(button);
+  });
+}
 function loadMemories() {
   try {
     const data = JSON.parse(localStorage.getItem(MEMORY_KEY) || "[]");
@@ -626,6 +680,7 @@ function paintIdentity() {
   $("continueText").textContent = last ? last.content.slice(0, 80) : "";
 }
 function renderThread() {
+  renderChatHistory();
   const box = $("messages");
   box.replaceChildren();
   if (!thread.length && !sending) {
@@ -728,8 +783,13 @@ async function submit(text, image) {
   const hasImage = typeof image === "string" && image.startsWith("data:image/");
   if ((!value && !hasImage) || sending || !profile) return;
   const prompt = value || "Прочитай изображение, распознай задание и помоги решить его. Объясни ход решения.";
-  const rememberMatch = value.match(/^запомни(?:,? что|:)?\s+([\s\S]{1,240})$/i);
-  if (rememberMatch) addMemory(rememberMatch[1]);
+  const rememberMatch = value.match(/^\s*запомни(?:\s*,?\s*что|\s*[:—-])?\s+([\s\S]{1,240})$/i);
+  if (rememberMatch) {
+    const fact = rememberMatch[1].trim(); const saved = addMemory(fact);
+    thread.push({ role: "user", content: value.slice(0, 2500) });
+    thread.push({ role: "assistant", content: saved ? "Хорошо, я сохранил это в своей памяти: " + fact : "Похоже, этот факт уже есть в моей памяти или она заполнена." });
+    saveThread(); renderThread(); paintIdentity(); setView("chat"); $("chatInput").value = ""; resize($("chatInput")); return;
+  }
   const history = thread.filter(function (item) { return !item.error; }).slice(-7).map(function (item) {
     return { role: item.role, content: item.content.slice(0, 1000) };
   });
@@ -884,6 +944,7 @@ document.querySelectorAll("[data-nav]").forEach(function (button) {
   button.addEventListener("click", function () { setView(button.dataset.nav); });
 });
 $("continueBtn").addEventListener("click", function () { setView("chat"); });
+$("newChat").addEventListener("click", startNewChat);
 $("chatForm").addEventListener("submit", function (event) {
   event.preventDefault();
   submit($("chatInput").value, selectedImage);
@@ -994,6 +1055,7 @@ bootHome();
 paintIdentity();
 if (!profile) openOnboard(true);
 else fillSettings();
+renderChatHistory();
 </script>
 <script>
 if ("serviceWorker" in navigator) {
