@@ -18,6 +18,12 @@ workflows:
           npx cap add ios
           npx cap sync ios
           test -d ios/App/App.xcodeproj
+          # Xcode 27.2 no longer supports an iOS 14 deployment target.
+          # Raise generated project settings to the minimum supported iOS version.
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          if [ -f ios/App/Podfile ]; then
+            sed -i '' "s/platform :ios, '14.0'/platform :ios, '15.0'/g" ios/App/Podfile
+          fi
       - name: Build unsigned iOS app
         script: |
           set -o pipefail
