@@ -27,6 +27,17 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
+    // A lightweight health check that also works when the endpoint is opened in a browser.
+    if (request.method === "GET" || request.method === "HEAD") {
+      return new Response("Boom API is online. Send a POST request to chat.", {
+        status: 200,
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "no-store",
+          "Content-Type": "text/plain; charset=utf-8"
+        }
+      });
+    }
     if (request.method !== "POST") {
       return reply({ error: "Используй POST-запрос." }, 405);
     }
