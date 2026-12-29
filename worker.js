@@ -96,7 +96,7 @@ export default {
       ].filter(Boolean).join(" ");
 
       const model = hasImage
-        ? "@cf/meta/llama-3.2-11b-vision-instruct"
+        ? "@cf/mistralai/mistral-small-3.1-24b-instruct"
         : "@cf/zai-org/glm-4.7-flash";
       let modelMessages = [{ role: "system", content: system }, ...messages];
 
