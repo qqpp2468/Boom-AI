@@ -1,0 +1,9 @@
+{
+  "appId": "com.boomai.app",
+  "appName": "Boom AI",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
