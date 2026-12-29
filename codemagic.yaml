@@ -8,7 +8,9 @@ workflows:
       xcode: latest
     scripts:
       - name: Install dependencies
-        script: npm install --no-audit --no-fund
+        script: |
+          npm install --no-audit --no-fund
+          npx cap --version
       - name: Build web app
         script: |
           npm run build:web
@@ -19,13 +21,20 @@ workflows:
           npx cap sync ios
           test -d ios/App/App.xcodeproj
           test -d ios/App/App.xcworkspace
-          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
           if [ -f ios/App/Podfile ]; then
             sed -i '' "s/platform :ios, '14.0'/platform :ios, '15.0'/g" ios/App/Podfile
           fi
           cd ios/App
           pod install
           cd ../..
+          echo "Setting iOS deployment target to 15.0 in every generated Xcode project..."
+          find ios -name project.pbxproj -print0 | xargs -0 sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g'
+          if grep -R "IPHONEOS_DEPLOYMENT_TARGET = 14.0" ios --include="project.pbxproj"; then
+            echo "ERROR: An iOS 14.0 deployment target remains in the generated projects."
+            exit 1
+          fi
+          echo "Deployment targets:"
+          grep -R "IPHONEOS_DEPLOYMENT_TARGET =" ios --include="project.pbxproj" | sort -u
       - name: Build unsigned iOS app
         script: |
           set -o pipefail
