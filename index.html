@@ -674,6 +674,8 @@ async function askModel(history, userText) {
 async function submit(text) {
   const value = String(text || "").trim();
   if (!value || sending || !profile) return;
+  const rememberMatch = value.match(/^запомни(?:,? что|:)?\\s+([\\s\\S]{1,240})$/i);
+  if (rememberMatch) addMemory(rememberMatch[1]);
   const history = thread.filter(function (item) { return !item.error; }).slice(-15).map(function (item) {
     return { role: item.role, content: item.content.slice(0, 1500) };
   });
