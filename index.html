@@ -79,6 +79,10 @@ body {
 }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
+/* Reliable pointer/touch interaction on phones, tablets and VR WebViews. */
+button, input, textarea, select, [role="button"] { pointer-events: auto; touch-action: manipulation; }
+input, textarea { user-select: text; -webkit-user-select: text; }
+button { -webkit-tap-highlight-color: transparent; }
 button, input, textarea { border: 0; background: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .app { display: flex; min-height: 100vh; min-height: 100dvh; position: relative; z-index: 1; }
@@ -408,7 +412,8 @@ button, input, textarea { border: 0; background: none; }
         <div class="panel">
           <h2>Как к тебе обращаться</h2>
           <p>Boom запомнит это на этом устройстве и будет учитывать в ответах.</p>
-          <input class="field" id="setName" maxlength="32" autocomplete="nickname" placeholder="Имя">
+          <input class="field" id="setName" type="text" inputmode="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" tabindex="0" maxlength="32" placeholder="Имя">
+          <button class="text-btn" type="button" id="saveSettings">Сохранить</button>
         </div>
         <div class="panel">
           <h2>Стиль общения</h2>
@@ -430,7 +435,6 @@ button, input, textarea { border: 0; background: none; }
           <h2>Тема</h2>
           <p class="fine">Светлая или тёмная включается сама — как в настройках устройства. Отдельной кнопки нет, чтобы не спорить с системой.</p>
           <div class="row-actions">
-            <button class="text-btn" type="button" id="saveSettings">Сохранить</button>
             <button class="text-btn" type="button" id="redoOnboard">Пройти знакомство снова</button>
             <button class="text-btn warn" type="button" id="clearChat">Очистить чат</button>
           </div>
