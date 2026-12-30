@@ -184,6 +184,49 @@ async function handleAuth(action, body, request, env) {
     return reply({ ok: true, message: "Пароль изменён. Теперь войди с новым паролем." });
   }
 
+  if (action === "data-get" || action === "data-save") {
+    const session = await getSession(request, env);
+    if (!session) return reply({ error: "Войди в аккаунт, чтобы открыть свои данные." }, 401);
+    if (action === "data-get") {
+      const row = await env.DB.prepare("SELECT profile_json, chats_json, memories_json FROM user_data WHERE user_id = ?").bind(session.id).first();
+      if (!row) return reply({ ok: true, data: null });
+      try {
+        return reply({
+          ok: true,
+          data: {
+            profile: JSON.parse(row.profile_json || "null"),
+            chats: JSON.parse(row.chats_json || "null"),
+            memories: JSON.parse(row.memories_json || "[]")
+          }
+        });
+      } catch (error) {
+        return reply({ error: "Не удалось прочитать данные аккаунта." }, 500);
+      }
+    }
+    const profile = body.profile && typeof body.profile === "object" ? body.profile : null;
+    const chats = body.chats && typeof body.chats === "object" ? body.chats : { activeId: "", chats: [] };
+    const memories = Array.isArray(body.memories) ? body.memories.filter(item => typeof item === "string").slice(-40).map(item => clean(item, 240)) : [];
+    const safeChats = Array.isArray(chats.chats) ? chats.chats.slice(0, 40).map(chat => ({
+      id: clean(chat && chat.id, 100),
+      title: clean(chat && chat.title, 100) || "Новый чат",
+      updatedAt: Number(chat && chat.updatedAt) || now,
+      messages: Array.isArray(chat && chat.messages) ? chat.messages.slice(-60).filter(item => item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string").map(item => ({
+        role: item.role,
+        content: clean(item.content, 2500)
+      })) : []
+    })).filter(chat => chat.id) : [];
+    const safeChatsJson = JSON.stringify({ activeId: clean(chats.activeId, 100), chats: safeChats });
+    const safeProfile = profile ? {
+      name: clean(profile.name, 32),
+      style: STYLES[clean(profile.style, 24)] ? clean(profile.style, 24) : "friendly",
+      onboarded: Boolean(profile.onboarded)
+    } : null;
+    await env.DB.prepare(
+      "INSERT INTO user_data (user_id, profile_json, chats_json, memories_json, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET profile_json = excluded.profile_json, chats_json = excluded.chats_json, memories_json = excluded.memories_json, updated_at = excluded.updated_at"
+    ).bind(session.id, JSON.stringify(safeProfile), safeChatsJson, JSON.stringify(memories), now).run();
+    return reply({ ok: true });
+  }
+
   if (action === "me") {
     const session = await getSession(request, env);
     if (!session) return reply({ error: "Сессия истекла. Войди снова." }, 401);
