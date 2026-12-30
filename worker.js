@@ -66,7 +66,6 @@ async function sendAccountEmail(env, templateId, email, username, link, token) {
       service_id: env.EMAILJS_SERVICE_ID,
       template_id: templateId,
       user_id: env.EMAILJS_PUBLIC_KEY,
-      accessToken: env.EMAILJS_PRIVATE_KEY || undefined,
       template_params: {
         to_email: email,
         username,
