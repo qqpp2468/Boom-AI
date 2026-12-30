@@ -110,6 +110,59 @@ async function authRateAllowed(action, request, env, now) {
   return true;
 }
 
+// Best-effort fallback for environments where the native Cloudflare limiter or D1 is not bound.
+// The native CHAT_LIMITER binding is the reliable, recommended protection.
+const localChatBuckets = new Map();
+
+async function chatRateAllowed(request, env, now) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+
+  // Preferred: Cloudflare's native Rate Limiting binding (20 requests / 60 seconds).
+  if (env.CHAT_LIMITER && typeof env.CHAT_LIMITER.limit === "function") {
+    try {
+      const result = await env.CHAT_LIMITER.limit({ key: ip });
+      return Boolean(result && result.success);
+    } catch (error) {
+      console.error("Boom CHAT_LIMITER error:", error);
+      return false; // Fail closed if an explicitly configured limiter errors.
+    }
+  }
+
+  // Fallback: shared D1 counter, using the existing auth_rate_limits table.
+  if (env.DB) {
+    try {
+      const bucket = await sha256("chat:" + ip);
+      const row = await env.DB.prepare("SELECT attempts, window_started_at FROM auth_rate_limits WHERE bucket_key = ?").bind(bucket).first();
+      const windowMs = 60 * 1000;
+      if (row && now - row.window_started_at < windowMs && row.attempts >= 20) return false;
+      if (row && now - row.window_started_at < windowMs) {
+        await env.DB.prepare("UPDATE auth_rate_limits SET attempts = attempts + 1 WHERE bucket_key = ?").bind(bucket).run();
+      } else {
+        await env.DB.prepare("INSERT INTO auth_rate_limits (bucket_key, attempts, window_started_at) VALUES (?, 1, ?) ON CONFLICT(bucket_key) DO UPDATE SET attempts = 1, window_started_at = excluded.window_started_at").bind(bucket, now).run();
+      }
+      return true;
+    } catch (error) {
+      console.error("Boom D1 chat rate limit error:", error);
+    }
+  }
+
+  // Last-resort per-isolate protection. This is not a substitute for CHAT_LIMITER:
+  // Cloudflare can run multiple isolates, so counters may not be shared globally.
+  const key = ip;
+  let bucket = localChatBuckets.get(key);
+  if (!bucket || now - bucket.startedAt >= 60 * 1000) {
+    bucket = { startedAt: now, attempts: 0 };
+    localChatBuckets.set(key, bucket);
+  }
+  bucket.attempts += 1;
+  if (localChatBuckets.size > 2000) {
+    for (const [oldKey, value] of localChatBuckets) {
+      if (now - value.startedAt >= 60 * 1000) localChatBuckets.delete(oldKey);
+    }
+  }
+  return bucket.attempts <= 20;
+}
+
 async function handleAuth(action, body, request, env) {
   if (!env.DB) return reply({ error: "База аккаунтов пока не подключена. В Cloudflare нужен D1 binding с именем DB." }, 503);
   const now = Date.now();
@@ -287,6 +340,10 @@ export default {
       const action = clean(body.action, 40);
       if (action && action !== "chat") return await handleAuth(action, body, request, env);
       // Chat requests are available to guests too; only cloud account data requires authentication.
+      const chatAllowed = await chatRateAllowed(request, env, Date.now());
+      if (!chatAllowed) {
+        return reply({ error: "Слишком много запросов. Подожди минуту и попробуй снова." }, 429);
+      }
       if (!env.AI) {
         return reply({
           error: "Workers AI пока не подключён. В Cloudflare добавь AI binding с именем AI."
