@@ -37,3 +37,9 @@ CREATE TABLE IF NOT EXISTS user_data (
   memories_json TEXT NOT NULL DEFAULT '[]',
   updated_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS auth_rate_limits (
+  bucket_key TEXT PRIMARY KEY,
+  attempts INTEGER NOT NULL,
+  window_started_at INTEGER NOT NULL
+);
