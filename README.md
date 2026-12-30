@@ -4,7 +4,6 @@ Boom — персональный ИИ-помощник на русском яз
 
 ## Проект
 
-- Живой сайт: https://qqpp2468.github.io/Boom-AI/
 - Репозиторий: https://github.com/qqpp2468/Boom-AI
 - Клиентская часть: `index.html`
 - Серверная часть: Cloudflare Worker (`worker.js`)
