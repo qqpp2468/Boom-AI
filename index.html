@@ -480,7 +480,7 @@ button, input, textarea { border: 0; background: none; }
         </div>
         <div class="panel">
           <h2>Память Бума</h2>
-          <p>Здесь хранятся факты, которые Boom может учитывать в будущих разговорах. Пока память хранится только в этом браузере на этом устройстве. Добавляй только то, что действительно хочешь сохранить.</p>
+          <p>Здесь хранятся факты, которые Boom может учитывать в будущих разговорах. Память хранится в твоём аккаунте и будет доступна после входа на другом устройстве. Добавляй только то, что действительно хочешь сохранить.</p>
           <div class="memory-add">
             <textarea id="memoryInput" maxlength="240" placeholder="Напиши здесь о себе — что тебе важно, чем увлекаешься и что твой личный ассистент должен запомнить."></textarea>
             <div class="row-actions">
@@ -1066,7 +1066,7 @@ function renderThread() {
     const title = document.createElement("strong");
     title.textContent = profile ? profile.name + ", я здесь." : "Напиши что угодно.";
     const text = document.createElement("div");
-    text.textContent = "Ответ придёт в этот чат. История сохранится на устройстве.";
+    text.textContent = "Ответ придёт в этот чат. История сохранится в твоём аккаунте Boom.";
     empty.append(title, text);
     box.append(empty);
   }
@@ -1222,7 +1222,7 @@ function renderOnboard() {
   next.className = "primary";
   if (onboardStep === 0) {
     title.textContent = "Привет, я Boom.";
-    lead.textContent = "Спрошу, как тебя зовут и как тебе комфортнее общаться. Это останется только на твоём устройстве.";
+    lead.textContent = "Спрошу, как тебя зовут и как тебе комфортнее общаться. Это сохранится в твоём аккаунте Boom.";
     next.textContent = "Давай познакомимся";
     next.addEventListener("click", function () { onboardStep = 1; renderOnboard(); });
   } else if (onboardStep === 1) {
