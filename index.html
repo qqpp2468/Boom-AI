@@ -494,7 +494,7 @@ button, input, textarea { border: 0; background: none; }
         </div>
         <div class="panel">
           <h2>Память Бума</h2>
-          <p>Здесь хранятся факты, которые Boom может учитывать в будущих разговорах. Память хранится в твоём аккаунте и будет доступна после входа на другом устройстве. Добавляй только то, что действительно хочешь сохранить.</p>
+          <p>Здесь хранятся факты, которые Boom может учитывать в будущих разговорах. Без аккаунта память хранится только в этом браузере. Если войти в аккаунт, её можно будет синхронизировать между устройствами. Добавляй только то, что действительно хочешь сохранить.</p>
           <div class="memory-add">
             <textarea id="memoryInput" maxlength="240" placeholder="Напиши здесь о себе — что тебе важно, чем увлекаешься и что твой личный ассистент должен запомнить."></textarea>
             <div class="row-actions">
@@ -651,6 +651,10 @@ function authMode(mode) {
     links.append(button);
   }
 
+  if (mode === "guest") {
+    $("authScreen").classList.remove("show");
+    return;
+  }
   if (mode === "welcome") {
     title.textContent = "Аккаунт Boom";
     lead.textContent = "Пользуйся Boom без регистрации. Аккаунт нужен только если хочешь переносить чаты и память между устройствами.";
@@ -686,6 +690,7 @@ function authMode(mode) {
     addField("password", "Пароль (от 8 символов)", "password", "new-password");
     submitButton.textContent = "Зарегистрироваться";
     link("Уже есть аккаунт? Войти", "login");
+    link("Продолжить без аккаунта", "guest");
   } else if (mode === "forgot") {
     title.textContent = "Восстановить пароль";
     lead.textContent = "Укажи почту, которую привязал к аккаунту. Мы отправим ссылку для сброса пароля.";
@@ -706,6 +711,7 @@ function authMode(mode) {
     submitButton.textContent = "Войти";
     link("Создать аккаунт", "register");
     link("Забыл пароль", "forgot");
+    link("Продолжить без аккаунта", "guest");
   }
   form.append(submitButton);
   form.addEventListener("submit", async function (event) {
