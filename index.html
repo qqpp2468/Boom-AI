@@ -183,9 +183,24 @@ button, input, textarea { border: 0; background: none; }
 .continue span { color: var(--muted); font-size: 13px; }
 .chat-tools { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; flex-wrap:wrap; }
 .chat-tool-btn { padding:9px 13px; border-radius:14px; background:var(--glass-strong); border:1px solid var(--line); font-size:13px; }
-.chat-history { display:flex; gap:7px; overflow-x:auto; padding:2px 1px 8px; max-width:100%; }
-.chat-history button { flex:0 0 auto; max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:8px 11px; border-radius:13px; color:var(--muted); background:var(--glass); border:1px solid var(--line-soft); font-size:12px; }
-.chat-history button.active { color:var(--ink); background:var(--user); border-color:var(--accent); }
+.chat-history { display:none; }
+.chat-tool-btn.primary-tool { color:var(--ink); background:var(--user); border-color:var(--line); }
+.chat-drawer-backdrop { position:fixed; inset:0; z-index:40; background:rgba(8,8,16,.38); opacity:0; visibility:hidden; transition:opacity .22s ease,visibility .22s ease; }
+.chat-drawer-backdrop.open { opacity:1; visibility:visible; }
+.chat-drawer { position:fixed; z-index:41; left:0; top:0; bottom:0; width:min(320px,86vw); padding: max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:12px; background:var(--sheet); border-right:1px solid var(--line); box-shadow:18px 0 48px rgba(0,0,0,.18); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); transform:translateX(-105%); transition:transform .24s cubic-bezier(.2,.8,.2,1); }
+.chat-drawer.open { transform:translateX(0); }
+.chat-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 4px 10px; border-bottom:1px solid var(--line-soft); }
+.chat-drawer-head strong { font-size:18px; letter-spacing:-.03em; }
+.chat-drawer-actions { display:flex; gap:6px; align-items:center; }
+.chat-drawer-actions button { width:36px; height:36px; border-radius:12px; background:var(--glass-strong); border:1px solid var(--line-soft); font-size:19px; }
+.chat-drawer-list { overflow-y:auto; display:flex; flex-direction:column; gap:6px; min-height:0; padding:2px; }
+.chat-row { display:flex; align-items:center; gap:6px; padding:5px; border-radius:14px; border:1px solid transparent; background:transparent; }
+.chat-row.active { background:var(--user); border-color:var(--line); }
+.chat-row-select { flex:1; min-width:0; text-align:left; padding:8px; color:var(--ink); font-size:13px; line-height:1.35; overflow-wrap:anywhere; border-radius:9px; }
+.chat-row-select small { display:block; color:var(--muted); font-size:10px; margin-top:4px; }
+.chat-row-delete { flex:0 0 auto; width:34px; height:34px; border-radius:11px; color:var(--danger); background:var(--field); border:1px solid var(--line-soft); font-size:19px; }
+.chat-drawer-empty { color:var(--muted); font-size:13px; text-align:center; padding:24px 12px; }
+@media (max-width:760px) { .chat-drawer { width:min(300px,88vw); } }
 .messages { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 6px 2px 12px; }
 .empty-chat { margin: auto; text-align: center; color: var(--muted); max-width: 320px; }
 .empty-chat strong { display: block; color: var(--ink); font-size: 22px; letter-spacing: -0.04em; margin: 8px 0; }
@@ -398,7 +413,10 @@ button, input, textarea { border: 0; background: none; }
     </section>
 
     <section id="view-chat" class="view">
-      <div class="chat-tools"><button class="chat-tool-btn" type="button" id="newChat">＋ Новый чат</button><span class="top-note">Твои разговоры</span></div>
+      <div class="chat-tools">
+        <button class="chat-tool-btn primary-tool" type="button" id="openChats" aria-label="Открыть список чатов">☰ Чаты</button>
+        <button class="chat-tool-btn" type="button" id="newChat">＋ Новый чат</button>
+      </div>
       <div class="chat-history" id="chatHistory" aria-label="История разговоров"></div>
       <div class="messages" id="messages"></div>
       <div class="image-preview" id="imagePreview" hidden>
@@ -451,6 +469,17 @@ button, input, textarea { border: 0; background: none; }
   </main>
 </div>
 
+<div class="chat-drawer-backdrop" id="chatDrawerBackdrop"></div>
+<aside class="chat-drawer" id="chatDrawer" aria-label="Список чатов" aria-hidden="true">
+  <div class="chat-drawer-head">
+    <strong>Мои чаты</strong>
+    <div class="chat-drawer-actions">
+      <button type="button" id="drawerNewChat" aria-label="Создать чат" title="Новый чат">＋</button>
+      <button type="button" id="closeChats" aria-label="Закрыть список чатов" title="Закрыть">×</button>
+    </div>
+  </div>
+  <div class="chat-drawer-list" id="chatDrawerList"></div>
+</aside>
 <div class="onboard" id="onboard" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
   <div class="onboard-card">
     <div class="steps" id="onSteps"></div>
@@ -562,12 +591,75 @@ function switchChat(id) {
   renderThread(); paintIdentity();
 }
 function renderChatHistory() {
-  const list = $("chatHistory"); if (!list) return; list.replaceChildren();
-  chats.slice().sort(function (a,b) { return b.updatedAt-a.updatedAt; }).forEach(function (chat) {
-    const button = document.createElement("button"); button.type = "button"; button.textContent = chat.title || "Новый чат";
-    button.className = chat.id === activeChatId ? "active" : ""; button.title = chat.title || "Новый чат";
-    button.addEventListener("click", function () { switchChat(chat.id); }); list.append(button);
+  const list = $("chatDrawerList");
+  if (!list) return;
+  list.replaceChildren();
+  const ordered = chats.slice().sort(function (a,b) { return b.updatedAt-a.updatedAt; });
+  if (!ordered.length) {
+    const empty = document.createElement("div");
+    empty.className = "chat-drawer-empty";
+    empty.textContent = "Пока нет сохранённых чатов.";
+    list.append(empty);
+    return;
+  }
+  ordered.forEach(function (chat) {
+    const row = document.createElement("div");
+    row.className = "chat-row" + (chat.id === activeChatId ? " active" : "");
+    const select = document.createElement("button");
+    select.type = "button";
+    select.className = "chat-row-select";
+    select.textContent = chat.title || "Новый чат";
+    select.title = chat.title || "Новый чат";
+    const meta = document.createElement("small");
+    meta.textContent = chat.messages.length ? new Date(chat.updatedAt).toLocaleDateString("ru-RU") : "Пустой чат";
+    select.append(meta);
+    select.addEventListener("click", function () {
+      switchChat(chat.id);
+      closeChatDrawer();
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "chat-row-delete";
+    remove.textContent = "×";
+    remove.title = "Удалить чат";
+    remove.setAttribute("aria-label", "Удалить чат: " + (chat.title || "Новый чат"));
+    remove.addEventListener("click", function () { deleteChat(chat.id); });
+    row.append(select, remove);
+    list.append(row);
   });
+}
+function openChatDrawer() {
+  renderChatHistory();
+  $("chatDrawer").classList.add("open");
+  $("chatDrawer").setAttribute("aria-hidden", "false");
+  $("chatDrawerBackdrop").classList.add("open");
+}
+function closeChatDrawer() {
+  $("chatDrawer").classList.remove("open");
+  $("chatDrawer").setAttribute("aria-hidden", "true");
+  $("chatDrawerBackdrop").classList.remove("open");
+}
+function deleteChat(id) {
+  if (sending) return;
+  const target = chats.find(function (chat) { return chat.id === id; });
+  if (!target) return;
+  if (!window.confirm("Удалить этот чат? Это действие нельзя отменить.")) return;
+  chats = chats.filter(function (chat) { return chat.id !== id; });
+  if (activeChatId === id) {
+    const next = {
+      id: "chat-" + Date.now() + "-" + Math.random().toString(36).slice(2,7),
+      title: "Новый чат",
+      messages: [],
+      updatedAt: Date.now()
+    };
+    chats.unshift(next);
+    activeChatId = next.id;
+    thread = [];
+    renderThread();
+    paintIdentity();
+  }
+  saveChats();
+  renderChatHistory();
 }
 function loadMemories() {
   try {
@@ -944,7 +1036,14 @@ document.querySelectorAll("[data-nav]").forEach(function (button) {
   button.addEventListener("click", function () { setView(button.dataset.nav); });
 });
 $("continueBtn").addEventListener("click", function () { setView("chat"); });
-$("newChat").addEventListener("click", startNewChat);
+$("newChat").addEventListener("click", function () { startNewChat(); closeChatDrawer(); });
+$("openChats").addEventListener("click", openChatDrawer);
+$("closeChats").addEventListener("click", closeChatDrawer);
+$("chatDrawerBackdrop").addEventListener("click", closeChatDrawer);
+$("drawerNewChat").addEventListener("click", function () { startNewChat(); closeChatDrawer(); });
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") closeChatDrawer();
+});
 $("chatForm").addEventListener("submit", function (event) {
   event.preventDefault();
   submit($("chatInput").value, selectedImage);
