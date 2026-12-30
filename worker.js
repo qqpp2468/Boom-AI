@@ -79,7 +79,7 @@ async function sendAccountEmail(env, templateId, email, username, link, token) {
   if (!response.ok) {
     const details = await response.text();
     console.error("EmailJS error:", response.status, details.slice(0, 300));
-    throw new Error("Не удалось отправить письмо. Проверь настройки почты.");
+    throw new Error("EmailJS (" + response.status + "): " + clean(details, 220));
   }
 }
 async function getSession(request, env) {
