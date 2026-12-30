@@ -1,5 +1,9 @@
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://qqpp2468.github.io",
+  "Vary": "Origin",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Content-Type": "application/json; charset=utf-8"
@@ -166,7 +170,7 @@ async function chatRateAllowed(request, env, now) {
 async function handleAuth(action, body, request, env) {
   if (!env.DB) return reply({ error: "База аккаунтов пока не подключена. В Cloudflare нужен D1 binding с именем DB." }, 503);
   const now = Date.now();
-  if (["register", "login", "forgot-password", "reset-password"].includes(action)) {
+  if (["register", "login", "forgot-password", "reset-password", "delete-account"].includes(action)) {
     const allowed = await authRateAllowed(action, request, env, now);
     if (!allowed) return reply({ error: "Слишком много попыток. Подожди 15 минут и попробуй снова." }, 429);
   }
@@ -258,6 +262,22 @@ async function handleAuth(action, body, request, env) {
     return reply({ ok: true, message: "Пароль изменён. Теперь войди с новым паролем." });
   }
 
+  if (action === "delete-account") {
+    const session = await getSession(request, env);
+    if (!session) return reply({ error: "Войди в аккаунт, чтобы удалить его." }, 401);
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!password || password.length > 128) return reply({ error: "Введи пароль от аккаунта." }, 400);
+    const user = await env.DB.prepare("SELECT password_hash, password_salt FROM users WHERE id = ?").bind(session.id).first();
+    if (!user) return reply({ error: "Аккаунт не найден." }, 404);
+    const candidate = await passwordHash(password, user.password_salt);
+    if (!constantTimeEqual(candidate.hash, user.password_hash)) return reply({ error: "Неверный пароль. Аккаунт не удалён." }, 401);
+    await env.DB.prepare("DELETE FROM user_data WHERE user_id = ?").bind(session.id).run();
+    await env.DB.prepare("DELETE FROM auth_tokens WHERE user_id = ?").bind(session.id).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(session.id).run();
+    await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(session.id).run();
+    return reply({ ok: true, message: "Аккаунт и связанные с ним данные удалены." });
+  }
+
   if (action === "data-get" || action === "data-save") {
     const session = await getSession(request, env);
     if (!session) return reply({ error: "Войди в аккаунт, чтобы открыть свои данные." }, 401);
@@ -326,7 +346,10 @@ export default {
       return new Response("Boom API is online. Send a POST request to chat.", {
         status: 200,
         headers: {
-          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Origin": "https://qqpp2468.github.io",
+          "Vary": "Origin",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "no-referrer",
           "Cache-Control": "no-store",
           "Content-Type": "text/plain; charset=utf-8"
         }
