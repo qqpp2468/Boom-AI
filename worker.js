@@ -286,8 +286,7 @@ export default {
       const body = await request.json();
       const action = clean(body.action, 40);
       if (action && action !== "chat") return await handleAuth(action, body, request, env);
-      const session = await getSession(request, env);
-      if (!session) return reply({ error: "Для чата нужно войти в аккаунт Boom." }, 401);
+      // Chat requests are available to guests too; only cloud account data requires authentication.
       if (!env.AI) {
         return reply({
           error: "Workers AI пока не подключён. В Cloudflare добавь AI binding с именем AI."
