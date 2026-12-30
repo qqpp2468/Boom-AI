@@ -206,13 +206,13 @@ async function handleAuth(action, body, request, env) {
     const profile = body.profile && typeof body.profile === "object" ? body.profile : null;
     const chats = body.chats && typeof body.chats === "object" ? body.chats : { activeId: "", chats: [] };
     const memories = Array.isArray(body.memories) ? body.memories.filter(item => typeof item === "string").slice(-40).map(item => clean(item, 240)) : [];
-    const safeChats = Array.isArray(chats.chats) ? chats.chats.slice(0, 40).map(chat => ({
+    const safeChats = Array.isArray(chats.chats) ? chats.chats.slice(0, 20).map(chat => ({
       id: clean(chat && chat.id, 100),
       title: clean(chat && chat.title, 100) || "Новый чат",
       updatedAt: Number(chat && chat.updatedAt) || now,
-      messages: Array.isArray(chat && chat.messages) ? chat.messages.slice(-60).filter(item => item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string").map(item => ({
+      messages: Array.isArray(chat && chat.messages) ? chat.messages.slice(-40).filter(item => item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string").map(item => ({
         role: item.role,
-        content: clean(item.content, 2500)
+        content: clean(item.content, 1500)
       })) : []
     })).filter(chat => chat.id) : [];
     const safeChatsJson = JSON.stringify({ activeId: clean(chats.activeId, 100), chats: safeChats });
