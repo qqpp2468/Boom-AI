@@ -678,9 +678,9 @@ function authMode(mode) {
     logout.type = "button"; logout.className = "auth-choice primary"; logout.textContent = "Выйти из аккаунта";
     logout.addEventListener("click", logoutAccount);
     const remove = document.createElement("button");
-    remove.type = "button"; remove.className = "auth-choice subtle"; remove.textContent = "Удалить аккаунт и все данные";
+    remove.type = "button"; remove.className = "auth-choice subtle"; remove.textContent = "Удалить аккаунт и облачные данные";
     remove.addEventListener("click", async function () {
-      if (!window.confirm("Удалить аккаунт Boom, все облачные чаты, память и данные? Это действие нельзя отменить.")) return;
+      if (!window.confirm("Удалить аккаунт Boom и данные на сервере? Это действие нельзя отменить. Локальные копии на других устройствах могут остаться в их браузерах.")) return;
       const password = window.prompt("Для подтверждения введи пароль от аккаунта:");
       if (password === null) return;
       if (!password) { window.alert("Пароль не введён. Аккаунт не удалён."); return; }
