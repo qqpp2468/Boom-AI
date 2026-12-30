@@ -700,6 +700,7 @@ function authMode(mode) {
       } else if (mode === "reset") {
         const result = await authRequest("reset-password", { token: resetToken, password: fields.password.value });
         resetToken = "";
+        sessionStorage.removeItem("boom.reset.token");
         authMode("login");
         authMessage(result.message || "Пароль изменён.");
         history.replaceState({}, "", location.pathname);
@@ -781,7 +782,7 @@ function startAuthenticatedApp() {
 async function initAuth() {
   const params = new URLSearchParams(location.search);
   const verify = params.get("verify");
-  const reset = params.get("reset");
+  const reset = params.get("reset") || sessionStorage.getItem("boom.reset.token");
   if (verify) {
     $("authScreen").classList.add("show");
     authMode("login");
@@ -796,6 +797,7 @@ async function initAuth() {
   }
   if (reset) {
     resetToken = reset;
+    sessionStorage.setItem("boom.reset.token", resetToken);
     $("authScreen").classList.add("show");
     authMode("reset");
     history.replaceState({}, "", location.pathname);
