@@ -1,7 +1,7 @@
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Content-Type": "application/json; charset=utf-8"
 };
 
@@ -20,6 +20,183 @@ function reply(data, status = 200) {
 
 function clean(value, max) {
   return String(value || "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
+}
+
+
+
+const APP_URL = "https://qqpp2468.github.io/Boom-AI/";
+
+function bytesToBase64Url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function base64UrlToBytes(value) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+function randomToken() {
+  return bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+}
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return bytesToBase64Url(new Uint8Array(digest));
+}
+async function passwordHash(password, saltText) {
+  const salt = saltText ? base64UrlToBytes(saltText) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 210000, hash: "SHA-256" }, key, 256);
+  return { salt: bytesToBase64Url(salt), hash: bytesToBase64Url(new Uint8Array(bits)) };
+}
+function constantTimeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+async function sendAccountEmail(env, templateId, email, username, link, token) {
+  if (!env.EMAILJS_SERVICE_ID || !templateId || !env.EMAILJS_PUBLIC_KEY) {
+    throw new Error("Почтовый сервис ещё не настроен.");
+  }
+  const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      service_id: env.EMAILJS_SERVICE_ID,
+      template_id: templateId,
+      user_id: env.EMAILJS_PUBLIC_KEY,
+      accessToken: env.EMAILJS_PRIVATE_KEY || undefined,
+      template_params: {
+        to_email: email,
+        username,
+        action_link: link,
+        token,
+        app_name: "Boom"
+      }
+    })
+  });
+  if (!response.ok) {
+    const details = await response.text();
+    console.error("EmailJS error:", response.status, details.slice(0, 300));
+    throw new Error("Не удалось отправить письмо. Проверь настройки почты.");
+  }
+}
+async function getSession(request, env) {
+  if (!env.DB) return null;
+  const header = request.headers.get("Authorization") || "";
+  const match = header.match(/^Bearer\s+([A-Za-z0-9_-]{30,})$/);
+  if (!match) return null;
+  const tokenHash = await sha256(match[1]);
+  const row = await env.DB.prepare(
+    "SELECT users.id, users.username, users.email FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ? AND users.email_verified = 1"
+  ).bind(tokenHash, Date.now()).first();
+  return row ? { ...row, tokenHash } : null;
+}
+async function handleAuth(action, body, request, env) {
+  if (!env.DB) return reply({ error: "База аккаунтов пока не подключена. В Cloudflare нужен D1 binding с именем DB." }, 503);
+  const now = Date.now();
+
+  if (action === "register") {
+    const username = clean(body.username, 24).toLowerCase();
+    const email = clean(body.email, 254).toLowerCase();
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)) return reply({ error: "Логин: 3–24 символа, латинские буквы, цифры, точка, дефис или подчёркивание." }, 400);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "Проверь адрес электронной почты." }, 400);
+    if (password.length < 8 || password.length > 128) return reply({ error: "Пароль должен содержать от 8 до 128 символов." }, 400);
+    const exists = await env.DB.prepare("SELECT id FROM users WHERE username = ? OR email = ?").bind(username, email).first();
+    if (exists) return reply({ error: "Этот логин или адрес почты уже занят." }, 409);
+    const id = crypto.randomUUID();
+    const hashed = await passwordHash(password);
+    await env.DB.prepare(
+      "INSERT INTO users (id, username, email, password_hash, password_salt, email_verified, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)"
+    ).bind(id, username, email, hashed.hash, hashed.salt, now).run();
+    const token = randomToken();
+    const tokenHash = await sha256(token);
+    await env.DB.prepare("INSERT INTO auth_tokens (token_hash, user_id, token_type, expires_at, created_at) VALUES (?, ?, 'email_verify', ?, ?)")
+      .bind(tokenHash, id, now + 30 * 60 * 1000, now).run();
+    try {
+      await sendAccountEmail(env, env.EMAILJS_VERIFY_TEMPLATE, email, username, APP_URL + "?verify=" + encodeURIComponent(token), token);
+    } catch (error) {
+      await env.DB.prepare("DELETE FROM auth_tokens WHERE token_hash = ?").bind(tokenHash).run();
+      await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id).run();
+      return reply({ error: clean(error.message, 180) || "Не удалось отправить письмо." }, 503);
+    }
+    return reply({ ok: true, message: "Письмо для подтверждения отправлено. Проверь входящие и папку «Спам»." });
+  }
+
+  if (action === "verify-email") {
+    const token = clean(body.token, 128);
+    if (!token) return reply({ error: "Ссылка подтверждения неполная." }, 400);
+    const tokenHash = await sha256(token);
+    const row = await env.DB.prepare("SELECT user_id FROM auth_tokens WHERE token_hash = ? AND token_type = 'email_verify' AND expires_at > ?").bind(tokenHash, now).first();
+    if (!row) return reply({ error: "Ссылка недействительна или срок её действия истёк. Зарегистрируйся ещё раз." }, 400);
+    await env.DB.prepare("UPDATE users SET email_verified = 1 WHERE id = ?").bind(row.user_id).run();
+    await env.DB.prepare("DELETE FROM auth_tokens WHERE token_hash = ?").bind(tokenHash).run();
+    return reply({ ok: true, message: "Почта подтверждена. Теперь можно войти." });
+  }
+
+  if (action === "login") {
+    const username = clean(body.username, 24).toLowerCase();
+    const password = typeof body.password === "string" ? body.password : "";
+    const user = await env.DB.prepare("SELECT id, username, email, password_hash, password_salt, email_verified FROM users WHERE username = ?").bind(username).first();
+    if (!user) return reply({ error: "Неверный логин или пароль." }, 401);
+    if (!user.email_verified) return reply({ error: "Сначала подтверди почту по ссылке из письма." }, 403);
+    const candidate = await passwordHash(password, user.password_salt);
+    if (!constantTimeEqual(candidate.hash, user.password_hash)) return reply({ error: "Неверный логин или пароль." }, 401);
+    const token = randomToken();
+    const tokenHash = await sha256(token);
+    await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
+      .bind(tokenHash, user.id, now + 30 * 24 * 60 * 60 * 1000, now).run();
+    return reply({ ok: true, token, user: { username: user.username, email: user.email } });
+  }
+
+  if (action === "forgot-password") {
+    const email = clean(body.email, 254).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "Укажи корректный адрес почты." }, 400);
+    const user = await env.DB.prepare("SELECT id, username, email FROM users WHERE email = ? AND email_verified = 1").bind(email).first();
+    if (user) {
+      const token = randomToken();
+      const tokenHash = await sha256(token);
+      await env.DB.prepare("DELETE FROM auth_tokens WHERE user_id = ? AND token_type = 'password_reset'").bind(user.id).run();
+      await env.DB.prepare("INSERT INTO auth_tokens (token_hash, user_id, token_type, expires_at, created_at) VALUES (?, ?, 'password_reset', ?, ?)")
+        .bind(tokenHash, user.id, now + 30 * 60 * 1000, now).run();
+      try {
+        await sendAccountEmail(env, env.EMAILJS_RESET_TEMPLATE, user.email, user.username, APP_URL + "?reset=" + encodeURIComponent(token), token);
+      } catch (error) {
+        console.error("Password reset email failed:", error);
+      }
+    }
+    return reply({ ok: true, message: "Если такой подтверждённый адрес есть в Boom, письмо для сброса пароля отправлено." });
+  }
+
+  if (action === "reset-password") {
+    const token = clean(body.token, 128);
+    const password = typeof body.password === "string" ? body.password : "";
+    if (password.length < 8 || password.length > 128) return reply({ error: "Пароль должен содержать от 8 до 128 символов." }, 400);
+    const tokenHash = await sha256(token);
+    const row = await env.DB.prepare("SELECT user_id FROM auth_tokens WHERE token_hash = ? AND token_type = 'password_reset' AND expires_at > ?").bind(tokenHash, now).first();
+    if (!row) return reply({ error: "Ссылка недействительна или срок её действия истёк." }, 400);
+    const hashed = await passwordHash(password);
+    await env.DB.prepare("UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?").bind(hashed.hash, hashed.salt, row.user_id).run();
+    await env.DB.prepare("DELETE FROM auth_tokens WHERE user_id = ?").bind(row.user_id).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(row.user_id).run();
+    return reply({ ok: true, message: "Пароль изменён. Теперь войди с новым паролем." });
+  }
+
+  if (action === "me") {
+    const session = await getSession(request, env);
+    if (!session) return reply({ error: "Сессия истекла. Войди снова." }, 401);
+    return reply({ ok: true, user: { username: session.username, email: session.email } });
+  }
+
+  if (action === "logout") {
+    const session = await getSession(request, env);
+    if (session) await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(session.tokenHash).run();
+    return reply({ ok: true });
+  }
+
+  return reply({ error: "Неизвестная команда аккаунта." }, 400);
 }
 
 export default {
@@ -41,14 +218,17 @@ export default {
     if (request.method !== "POST") {
       return reply({ error: "Используй POST-запрос." }, 405);
     }
-    if (!env.AI) {
-      return reply({
-        error: "Workers AI пока не подключён. В Cloudflare добавь AI binding с именем AI."
-      }, 503);
-    }
-
     try {
       const body = await request.json();
+      const action = clean(body.action, 40);
+      if (action && action !== "chat") return await handleAuth(action, body, request, env);
+      const session = await getSession(request, env);
+      if (!session) return reply({ error: "Для чата нужно войти в аккаунт Boom." }, 401);
+      if (!env.AI) {
+        return reply({
+          error: "Workers AI пока не подключён. В Cloudflare добавь AI binding с именем AI."
+        }, 503);
+      }
       const image = typeof body.image === "string" ? body.image : "";
       if (image && (!/^data:image\/(jpeg|png|webp);base64,/i.test(image) || image.length > 4_500_000)) {
         return reply({ error: "Не удалось принять фото. Отправь JPG, PNG или WebP поменьше." }, 413);
