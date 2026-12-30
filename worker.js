@@ -145,7 +145,62 @@ export default {
       ).trim();
 
       if (!answer) return reply({ error: "Модель не вернула текстовый ответ." }, 502);
-      return reply({ answer });
+
+      // Extract only a few durable, user-stated facts for the device's local memory.
+      // Memory extraction is best-effort: a failure must never break the chat reply.
+      let extractedMemories = [];
+      try {
+        const memoryInput = (Array.isArray(body.messages) ? body.messages : [])
+          .slice(-8)
+          .filter(item => item && item.role === "user" && typeof item.content === "string")
+          .map(item => clean(item.content, 700))
+          .filter(Boolean);
+        if (fallback && (!memoryInput.length || memoryInput[memoryInput.length - 1] !== fallback)) {
+          memoryInput.push(fallback);
+        }
+        if (memoryInput.length) {
+          const memoryResult = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
+            messages: [
+              {
+                role: "system",
+                content: [
+                  "Ты извлекаешь кандидатов для долгосрочной памяти личного ИИ.",
+                  "Верни только валидный JSON-массив строк, без Markdown и пояснений.",
+                  "Сохраняй максимум 3 факта, только если пользователь прямо сообщил их о себе или явно обозначил устойчивое предпочтение, долгосрочную цель, важный проект или постоянное ограничение.",
+                  "Не сохраняй разовые планы, текущие вопросы, случайные детали, предположения и сведения об иных людях.",
+                  "Не сохраняй чувствительные сведения: здоровье, диагнозы, интимную жизнь, религию, политические взгляды, национальность, преступления, точную геолокацию, пароли и финансовые секреты.",
+                  "Не превращай просьбы, цитаты или текст заданий в факты о пользователе.",
+                  "Если подходящих фактов нет, верни []. Формулируй кратко и от первого лица пользователя."
+                ].join(" ")
+              },
+              { role: "user", content: memoryInput.join("\n") }
+            ],
+            max_tokens: 220,
+            temperature: 0.1
+          });
+          const rawMemory = String(
+            memoryResult?.response ||
+            memoryResult?.choices?.[0]?.message?.content ||
+            memoryResult?.result?.response ||
+            ""
+          ).trim();
+          const jsonMatch = rawMemory.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (Array.isArray(parsed)) {
+              extractedMemories = parsed
+                .filter(item => typeof item === "string")
+                .map(item => clean(item, 240))
+                .filter(Boolean)
+                .slice(0, 3);
+            }
+          }
+        }
+      } catch (memoryError) {
+        console.warn("Boom memory extraction skipped:", memoryError);
+      }
+
+      return reply({ answer, memories: extractedMemories });
     } catch (error) {
       return reply({ error: "Не удалось получить ответ. Попробуй ещё раз." }, 502);
     }
