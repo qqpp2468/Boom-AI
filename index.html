@@ -362,6 +362,32 @@ button, input, textarea { border: 0; background: none; }
   .hero-mascot .mascot-smile { top: 48px; left: 34px; }
   .top-actions .glass-btn span { display: none; }
 }
+
+.auth-screen {
+  position: fixed; inset: 0; z-index: 60; display: none; place-items: center;
+  padding: 18px; background: rgba(8,8,16,.68); backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.auth-screen.show { display: grid; }
+.auth-card {
+  width: min(420px, 100%); padding: 26px 22px 22px; border-radius: 28px;
+  background: var(--sheet); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.auth-brand { display:flex; align-items:center; gap:10px; font-size:22px; font-weight:800; letter-spacing:-.05em; margin-bottom:18px; }
+.auth-brand .logo { display:grid; place-items:center; width:38px; height:38px; border-radius:13px; color:white; background:linear-gradient(160deg,#b7adff,#6d5ce8); }
+.auth-card h2 { margin:0 0 7px; font-size:25px; letter-spacing:-.05em; }
+.auth-card p { margin:0 0 16px; color:var(--muted); font-size:13px; line-height:1.5; }
+.auth-form { display:grid; gap:9px; }
+.auth-form .field { margin:0; }
+.auth-submit { width:100%; border-radius:16px; padding:13px 16px; color:white; font-weight:700; background:linear-gradient(160deg,#b7adff,#6d5ce8); }
+.auth-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:13px; }
+.auth-links button { color:var(--accent); font-size:13px; padding:5px 0; }
+.auth-message { min-height:20px; margin-top:12px; color:var(--muted); font-size:13px; line-height:1.45; }
+.auth-message.error { color:var(--danger); }
+.auth-account { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.auth-account small { display:block; color:var(--muted); margin-top:4px; overflow-wrap:anywhere; }
+@media (max-width:480px) { .auth-card { padding:23px 18px 19px; border-radius:24px; } }
+
 </style>
 </head>
 <body>
@@ -434,6 +460,14 @@ button, input, textarea { border: 0; background: none; }
 
     <section id="view-settings" class="view">
       <div class="settings">
+
+        <div class="panel">
+          <h2>Аккаунт Boom</h2>
+          <div class="auth-account">
+            <div><strong id="accountUsername">—</strong><small id="accountEmail"></small></div>
+            <button class="text-btn warn" type="button" id="logoutButton">Выйти</button>
+          </div>
+        </div>
         <div class="panel">
           <h2>Как к тебе обращаться</h2>
           <p>Boom запомнит это на этом устройстве и будет учитывать в ответах.</p>
@@ -469,6 +503,15 @@ button, input, textarea { border: 0; background: none; }
   </main>
 </div>
 
+
+<div class="auth-screen show" id="authScreen" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <div class="auth-brand"><span class="logo">✦</span>boom</div>
+    <div id="authBody"></div>
+    <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
 <div class="chat-drawer-backdrop" id="chatDrawerBackdrop"></div>
 <aside class="chat-drawer" id="chatDrawer" aria-label="Список чатов" aria-hidden="true">
   <div class="chat-drawer-head">
@@ -494,6 +537,10 @@ const PROFILE_KEY = "boom.profile.v2";
 const THREAD_KEY = "boom.thread.v2";
 const THREADS_KEY = "boom.threads.v1";
 const MEMORY_KEY = "boom.memory.v1";
+const AUTH_KEY = "boom.auth.token.v1";
+let authToken = localStorage.getItem(AUTH_KEY) || "";
+let authUser = null;
+let resetToken = "";
 const STYLES = [
   { id: "cute", title: "Мило", text: "Мягко и тепло" },
   { id: "friendly", title: "Дружелюбно", text: "Легко, на «ты»" },
@@ -533,6 +580,183 @@ let onboardStep = 0;
 let draftName = "";
 let draftStyle = "friendly";
 let selectedImage = null;
+
+
+function authMessage(message, isError) {
+  const node = $("authMessage");
+  node.textContent = message || "";
+  node.classList.toggle("error", !!isError);
+}
+function authRequest(action, data) {
+  return fetch(API, {
+    method: "POST",
+    headers: Object.assign({ "Content-Type": "application/json" }, authToken ? { "Authorization": "Bearer " + authToken } : {}),
+    body: JSON.stringify(Object.assign({ action }, data || {}))
+  }).then(async function (response) {
+    let result = {};
+    try { result = await response.json(); } catch (error) {}
+    if (!response.ok) throw new Error(result.error || "Не удалось выполнить запрос.");
+    return result;
+  });
+}
+function authMode(mode) {
+  authMessage("");
+  const body = $("authBody");
+  body.replaceChildren();
+  const title = document.createElement("h2");
+  title.id = "authTitle";
+  const lead = document.createElement("p");
+  const form = document.createElement("form");
+  form.className = "auth-form";
+  const fields = {};
+  function addField(key, placeholder, type, autocomplete) {
+    const input = document.createElement("input");
+    input.className = "field";
+    input.type = type || "text";
+    input.placeholder = placeholder;
+    input.autocomplete = autocomplete || "off";
+    input.required = true;
+    if (key === "username") { input.minLength = 3; input.maxLength = 24; input.autocapitalize = "none"; input.spellcheck = false; }
+    if (key === "password") { input.minLength = 8; input.maxLength = 128; }
+    if (key === "email") { input.maxLength = 254; input.autocapitalize = "none"; input.spellcheck = false; }
+    fields[key] = input;
+    form.append(input);
+  }
+  const submitButton = document.createElement("button");
+  submitButton.className = "auth-submit";
+  submitButton.type = "submit";
+  const links = document.createElement("div");
+  links.className = "auth-links";
+  function link(label, nextMode) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", function () { authMode(nextMode); });
+    links.append(button);
+  }
+
+  if (mode === "register") {
+    title.textContent = "Создать аккаунт";
+    lead.textContent = "Придумай логин и пароль, а почту укажи для подтверждения и восстановления доступа.";
+    addField("username", "Логин", "text", "username");
+    addField("email", "Электронная почта", "email", "email");
+    addField("password", "Пароль (от 8 символов)", "password", "new-password");
+    submitButton.textContent = "Зарегистрироваться";
+    link("Уже есть аккаунт? Войти", "login");
+  } else if (mode === "forgot") {
+    title.textContent = "Восстановить пароль";
+    lead.textContent = "Укажи почту, которую привязал к аккаунту. Мы отправим ссылку для сброса пароля.";
+    addField("email", "Электронная почта", "email", "email");
+    submitButton.textContent = "Отправить ссылку";
+    link("Назад ко входу", "login");
+  } else if (mode === "reset") {
+    title.textContent = "Новый пароль";
+    lead.textContent = "Придумай новый пароль для своего аккаунта.";
+    addField("password", "Новый пароль (от 8 символов)", "password", "new-password");
+    submitButton.textContent = "Изменить пароль";
+    link("Ко входу", "login");
+  } else {
+    title.textContent = "С возвращением";
+    lead.textContent = "Войди по логину и паролю. Почта нужна только для подтверждения и восстановления.";
+    addField("username", "Логин", "text", "username");
+    addField("password", "Пароль", "password", "current-password");
+    submitButton.textContent = "Войти";
+    link("Создать аккаунт", "register");
+    link("Забыл пароль", "forgot");
+  }
+  form.append(submitButton);
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    submitButton.disabled = true;
+    submitButton.textContent = "Подожди…";
+    authMessage("");
+    try {
+      if (mode === "register") {
+        const result = await authRequest("register", {
+          username: fields.username.value.trim(),
+          email: fields.email.value.trim(),
+          password: fields.password.value
+        });
+        authMode("login");
+        authMessage(result.message || "Проверь почту и подтверди регистрацию.");
+      } else if (mode === "login") {
+        const result = await authRequest("login", {
+          username: fields.username.value.trim(),
+          password: fields.password.value
+        });
+        authToken = result.token;
+        authUser = result.user;
+        localStorage.setItem(AUTH_KEY, authToken);
+        $("authScreen").classList.remove("show");
+        startAuthenticatedApp();
+      } else if (mode === "forgot") {
+        const result = await authRequest("forgot-password", { email: fields.email.value.trim() });
+        authMessage(result.message || "Если адрес зарегистрирован, письмо отправлено.");
+        submitButton.disabled = false;
+        submitButton.textContent = "Отправить ссылку";
+      } else if (mode === "reset") {
+        const result = await authRequest("reset-password", { token: resetToken, password: fields.password.value });
+        resetToken = "";
+        authMode("login");
+        authMessage(result.message || "Пароль изменён.");
+        history.replaceState({}, "", location.pathname);
+      }
+    } catch (error) {
+      authMessage(error.message || "Ошибка. Попробуй ещё раз.", true);
+      submitButton.disabled = false;
+      submitButton.textContent = mode === "register" ? "Зарегистрироваться" : mode === "login" ? "Войти" : mode === "forgot" ? "Отправить ссылку" : "Изменить пароль";
+    }
+  });
+  body.append(title, lead, form, links);
+}
+function startAuthenticatedApp() {
+  $("authScreen").classList.remove("show");
+  $("accountUsername").textContent = authUser ? "@" + authUser.username : "Аккаунт";
+  $("accountEmail").textContent = authUser ? authUser.email : "";
+  startFreshChatOnLaunch();
+  paintIdentity();
+  if (!profile) openOnboard(true);
+  else fillSettings();
+  renderChatHistory();
+  renderThread();
+}
+async function initAuth() {
+  const params = new URLSearchParams(location.search);
+  const verify = params.get("verify");
+  const reset = params.get("reset");
+  if (verify) {
+    $("authScreen").classList.add("show");
+    authMode("login");
+    try {
+      const result = await authRequest("verify-email", { token: verify });
+      authMessage(result.message || "Почта подтверждена.");
+      history.replaceState({}, "", location.pathname);
+    } catch (error) {
+      authMessage(error.message, true);
+    }
+    return;
+  }
+  if (reset) {
+    resetToken = reset;
+    $("authScreen").classList.add("show");
+    authMode("reset");
+    history.replaceState({}, "", location.pathname);
+    return;
+  }
+  if (authToken) {
+    try {
+      const result = await authRequest("me", {});
+      authUser = result.user;
+      startAuthenticatedApp();
+      return;
+    } catch (error) {
+      authToken = "";
+      localStorage.removeItem(AUTH_KEY);
+    }
+  }
+  $("authScreen").classList.add("show");
+  authMode("login");
+}
 
 function loadProfile() {
   try {
@@ -845,6 +1069,7 @@ async function askModel(history, userText, image) {
       request.open("POST", API, true);
       request.timeout = 55000;
       request.setRequestHeader("Content-Type", "text/plain;charset=UTF-8");
+      if (authToken) request.setRequestHeader("Authorization", "Bearer " + authToken);
       request.onload = function () {
         let data = {};
         try { data = JSON.parse(request.responseText || "{}"); }
@@ -1141,6 +1366,13 @@ $("saveSettings").addEventListener("click", function () {
   setTimeout(function () { $("saveSettings").textContent = "Сохранить"; }, 1400);
 });
 $("redoOnboard").addEventListener("click", function () { openOnboard(true); });
+$("logoutButton").addEventListener("click", async function () {
+  try { await authRequest("logout", {}); } catch (error) {}
+  authToken = ""; authUser = null;
+  localStorage.removeItem(AUTH_KEY);
+  $("authScreen").classList.add("show");
+  authMode("login");
+});
 $("clearChat").addEventListener("click", function () {
   if (!clearArmed) {
     clearArmed = true;
@@ -1175,12 +1407,9 @@ function startFreshChatOnLaunch() {
   saveChats();
 }
 
-startFreshChatOnLaunch();
 bootHome();
-paintIdentity();
-if (!profile) openOnboard(true);
-else fillSettings();
-renderChatHistory();
+initAuth();
+
 </script>
 <script>
 if ("serviceWorker" in navigator) {
