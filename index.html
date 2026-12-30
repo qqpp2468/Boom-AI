@@ -657,7 +657,7 @@ function authMode(mode) {
   }
   if (mode === "welcome") {
     title.textContent = "Аккаунт Boom";
-    lead.textContent = "Пользуйся Boom без регистрации. Аккаунт нужен только если хочешь переносить чаты и память между устройствами.";
+    lead.textContent = "Пользуйся Boom без регистрации. Аккаунт синхронизирует чаты и память между устройствами. При регистрации эти данные сохраняются в облаке; не отправляй пароли, банковские и другие чувствительные сведения.";
     const login = document.createElement("button");
     login.type = "button"; login.className = "auth-choice primary"; login.textContent = "Войти";
     login.addEventListener("click", function () { authMode("login"); });
@@ -671,7 +671,7 @@ function authMode(mode) {
     return;
   } else if (mode === "account") {
     title.textContent = "Твой аккаунт";
-    lead.textContent = "Аккаунт подключён. Твои чаты, память и настройки синхронизируются.";
+    lead.textContent = "Аккаунт подключён. Чаты, память и настройки синхронизируются через облако. Не сохраняй здесь пароли, банковские данные и другую особо чувствительную информацию.";
     const name = document.createElement("p");
     name.textContent = authUser ? "@" + authUser.username + " · " + authUser.email : "";
     const logout = document.createElement("button");
@@ -712,7 +712,7 @@ function authMode(mode) {
     return;
   } else if (mode === "register") {
     title.textContent = "Создать аккаунт";
-    lead.textContent = "Придумай логин и пароль, а почту укажи для подтверждения и восстановления доступа.";
+    lead.textContent = "Придумай логин и пароль, а почту укажи для подтверждения и восстановления доступа. Чаты, имя и память будут сохраняться в облаке для синхронизации. Не отправляй в Boom пароли, банковские или другие чувствительные данные.";
     addField("username", "Логин", "text", "username");
     addField("email", "Электронная почта", "email", "email");
     addField("password", "Пароль (от 8 символов)", "password", "new-password");
