@@ -1229,7 +1229,7 @@ async function askModel(history, userText, image) {
     try {
       request = new XMLHttpRequest();
       request.open("POST", API, true);
-      request.timeout = 55000;
+      request.timeout = 90000;
       request.setRequestHeader("Content-Type", "text/plain;charset=UTF-8");
       if (authToken) request.setRequestHeader("Authorization", "Bearer " + authToken);
       request.onload = function () {
