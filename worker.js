@@ -93,9 +93,30 @@ async function getSession(request, env) {
   ).bind(tokenHash, Date.now()).first();
   return row ? { ...row, tokenHash } : null;
 }
+
+async function authRateAllowed(action, request, env, now) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const bucket = await sha256(action + ":" + ip);
+  const row = await env.DB.prepare("SELECT attempts, window_started_at FROM auth_rate_limits WHERE bucket_key = ?").bind(bucket).first();
+  const windowMs = 15 * 60 * 1000;
+  if (row && now - row.window_started_at < windowMs && row.attempts >= 10) return false;
+  if (row && now - row.window_started_at < windowMs) {
+    await env.DB.prepare("UPDATE auth_rate_limits SET attempts = attempts + 1 WHERE bucket_key = ?").bind(bucket).run();
+  } else {
+    await env.DB.prepare(
+      "INSERT INTO auth_rate_limits (bucket_key, attempts, window_started_at) VALUES (?, 1, ?) ON CONFLICT(bucket_key) DO UPDATE SET attempts = 1, window_started_at = excluded.window_started_at"
+    ).bind(bucket, now).run();
+  }
+  return true;
+}
+
 async function handleAuth(action, body, request, env) {
   if (!env.DB) return reply({ error: "База аккаунтов пока не подключена. В Cloudflare нужен D1 binding с именем DB." }, 503);
   const now = Date.now();
+  if (["register", "login", "forgot-password", "reset-password"].includes(action)) {
+    const allowed = await authRateAllowed(action, request, env, now);
+    if (!allowed) return reply({ error: "Слишком много попыток. Подожди 15 минут и попробуй снова." }, 429);
+  }
 
   if (action === "register") {
     const username = clean(body.username, 24).toLowerCase();
