@@ -541,6 +541,8 @@ const AUTH_KEY = "boom.auth.token.v1";
 let authToken = localStorage.getItem(AUTH_KEY) || "";
 let authUser = null;
 let resetToken = "";
+let cloudSyncReady = false;
+let cloudSyncTimer = null;
 const STYLES = [
   { id: "cute", title: "Мило", text: "Мягко и тепло" },
   { id: "friendly", title: "Дружелюбно", text: "Легко, на «ты»" },
@@ -687,6 +689,7 @@ function authMode(mode) {
         authToken = result.token;
         authUser = result.user;
         localStorage.setItem(AUTH_KEY, authToken);
+        await syncCloudData();
         $("authScreen").classList.remove("show");
         startAuthenticatedApp();
       } else if (mode === "forgot") {
@@ -708,6 +711,61 @@ function authMode(mode) {
     }
   });
   body.append(title, lead, form, links);
+}
+function queueCloudSync() {
+  if (!cloudSyncReady || !authToken) return;
+  if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(function () {
+    authRequest("data-save", {
+      profile: profile,
+      chats: { activeId: activeChatId, chats: chats },
+      memories: memories
+    }).catch(function (error) {
+      console.warn("Boom cloud sync:", error.message);
+    });
+  }, 700);
+}
+async function syncCloudData() {
+  cloudSyncReady = false;
+  const result = await authRequest("data-get", {});
+  const cloud = result.data;
+  if (!cloud) {
+    cloudSyncReady = true;
+    await authRequest("data-save", {
+      profile: profile,
+      chats: { activeId: activeChatId, chats: chats },
+      memories: memories
+    });
+    return;
+  }
+  if (cloud.profile) profile = cloud.profile;
+  const cloudChats = cloud.chats && Array.isArray(cloud.chats.chats) ? cloud.chats.chats : [];
+  const localChats = chats.filter(function (chat) { return chat.messages && chat.messages.length; });
+  const byId = {};
+  cloudChats.concat(localChats).forEach(function (chat) {
+    if (!chat || typeof chat.id !== "string") return;
+    const previous = byId[chat.id];
+    if (!previous || (Number(chat.updatedAt) || 0) >= (Number(previous.updatedAt) || 0)) byId[chat.id] = chat;
+  });
+  chats = Object.keys(byId).map(function (id) { return byId[id]; })
+    .sort(function (a, b) { return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0); }).slice(0, 40);
+  const preferredId = cloud.chats && cloud.chats.activeId;
+  activeChatId = chats.some(function (chat) { return chat.id === preferredId; })
+    ? preferredId
+    : (chats.some(function (chat) { return chat.id === activeChatId; }) ? activeChatId : (chats[0] ? chats[0].id : ""));
+  window.__boomActiveChatId = activeChatId;
+  const current = chats.find(function (chat) { return chat.id === activeChatId; });
+  thread = current ? current.messages.slice() : [];
+  const cloudMemories = Array.isArray(cloud.memories) ? cloud.memories : [];
+  memories = cloudMemories.concat(memories).filter(function (fact, index, all) {
+    return typeof fact === "string" && all.findIndex(function (other) { return String(other).toLowerCase() === fact.toLowerCase(); }) === index;
+  }).slice(-40);
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  localStorage.setItem(THREADS_KEY, JSON.stringify({ activeId: activeChatId, chats: chats }));
+  localStorage.setItem(THREAD_KEY, JSON.stringify(thread));
+  localStorage.setItem(MEMORY_KEY, JSON.stringify(memories));
+  cloudSyncReady = true;
+  queueCloudSync();
 }
 function startAuthenticatedApp() {
   $("authScreen").classList.remove("show");
@@ -747,6 +805,7 @@ async function initAuth() {
     try {
       const result = await authRequest("me", {});
       authUser = result.user;
+      await syncCloudData();
       startAuthenticatedApp();
       return;
     } catch (error) {
@@ -789,10 +848,11 @@ function loadChats() {
   window.__boomActiveChatId = migrated[0].id;
   return migrated;
 }
-function saveProfile() { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
+function saveProfile() { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); queueCloudSync(); }
 function saveChats() {
   chats = chats.slice().sort(function (a,b) { return b.updatedAt-a.updatedAt; }).slice(0, 40);
   localStorage.setItem(THREADS_KEY, JSON.stringify({ activeId: activeChatId, chats: chats }));
+  queueCloudSync();
 }
 function saveThread() {
   let current = chats.find(function (chat) { return chat.id === activeChatId; });
@@ -896,6 +956,7 @@ function loadMemories() {
 function saveMemories() {
   memories = memories.slice(0, 40);
   localStorage.setItem(MEMORY_KEY, JSON.stringify(memories));
+  queueCloudSync();
 }
 function addMemory(value) {
   const fact = String(value || "").trim().slice(0, 240);
