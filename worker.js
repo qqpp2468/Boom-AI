@@ -502,7 +502,9 @@ export default {
 
       return reply({ answer, memories: extractedMemories });
     } catch (error) {
-      return reply({ error: "Не удалось получить ответ. Попробуй ещё раз." }, 502);
+      console.error("Boom Worker request failed:", error && error.stack ? error.stack : error);
+      const details = clean(error && error.message ? error.message : "неизвестная ошибка", 180);
+      return reply({ error: "Ошибка сервера: " + details }, 502);
     }
   }
 };
