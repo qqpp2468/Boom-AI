@@ -421,7 +421,7 @@ button, input, textarea { border: 0; background: none; }
   <main class="main">
     <header class="topbar">
       <div class="top-note" id="dateText"></div>
-      <div class="top-actions"><button class="account-shortcut" type="button" id="openAccount" aria-label="Открыть аккаунт"><span class="wing">✦</span><span>Аккаунт</span></button></div>
+      <div class="top-actions"><button class="account-shortcut" type="button" id="openAccount" aria-label="Открыть аккаунт"><span class="wing">🪽</span><span>Аккаунт</span></button></div>
     </header>
 
     <section id="view-home" class="view active">
@@ -822,8 +822,8 @@ function updateAccountUI() {
   $("logoutButton").hidden = !loggedIn;
   $("settingsAccountButton").hidden = loggedIn;
   $("openAccount").innerHTML = loggedIn
-    ? '<span class="wing">✦</span><span>@' + authUser.username.replace(/[&<>"']/g, "") + '</span>'
-    : '<span class="wing">✦</span><span>Аккаунт</span>';
+    ? '<span class="wing">🪽</span><span>@' + authUser.username.replace(/[&<>"']/g, "") + '</span>'
+    : '<span class="wing">🪽</span><span>Аккаунт</span>';
 }
 function startGuestApp() {
   cloudSyncReady = false;
