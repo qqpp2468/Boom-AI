@@ -128,6 +128,14 @@ button, input, textarea { border: 0; background: none; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .top-note { color: var(--muted); font-size: 13px; text-transform: capitalize; }
 .top-actions { display: flex; gap: 8px; }
+.account-shortcut {
+  display:flex; align-items:center; gap:7px; border-radius:999px; padding:8px 13px;
+  color:var(--ink); background:var(--glass); border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 var(--sheen); font-size:12px; font-weight:700;
+  backdrop-filter:blur(16px) saturate(160%); -webkit-backdrop-filter:blur(16px) saturate(160%);
+}
+.account-shortcut .wing { color:var(--accent); font-size:16px; line-height:1; transform:rotate(-18deg); }
+.account-shortcut:hover { transform:translateY(-1px); }
 .glass-btn {
   border-radius: 16px; padding: 10px 14px; color: var(--ink);
   background: var(--glass); border: 1px solid var(--line);
@@ -386,6 +394,9 @@ button, input, textarea { border: 0; background: none; }
 .auth-message.error { color:var(--danger); }
 .auth-account { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .auth-account small { display:block; color:var(--muted); margin-top:4px; overflow-wrap:anywhere; }
+.auth-choice { width:100%; margin-top:9px; border-radius:16px; padding:13px 16px; font-weight:700; border:1px solid var(--line-soft); background:var(--glass); color:var(--ink); }
+.auth-choice.primary { color:white; border:0; background:linear-gradient(160deg,#b7adff,#6d5ce8); }
+.auth-choice.subtle { background:transparent; border:0; color:var(--muted); font-weight:600; }
 @media (max-width:480px) { .auth-card { padding:23px 18px 19px; border-radius:24px; } }
 
 </style>
@@ -410,7 +421,7 @@ button, input, textarea { border: 0; background: none; }
   <main class="main">
     <header class="topbar">
       <div class="top-note" id="dateText"></div>
-      <div class="top-actions"></div>
+      <div class="top-actions"><button class="account-shortcut" type="button" id="openAccount" aria-label="Открыть аккаунт"><span class="wing">✦</span><span>Аккаунт</span></button></div>
     </header>
 
     <section id="view-home" class="view active">
@@ -464,8 +475,11 @@ button, input, textarea { border: 0; background: none; }
         <div class="panel">
           <h2>Аккаунт Boom</h2>
           <div class="auth-account">
-            <div><strong id="accountUsername">—</strong><small id="accountEmail"></small></div>
-            <button class="text-btn warn" type="button" id="logoutButton">Выйти</button>
+            <div><strong id="accountUsername">Гость</strong><small id="accountEmail">Данные хранятся только в этом браузере.</small></div>
+            <div class="row-actions">
+              <button class="text-btn" type="button" id="settingsAccountButton">Войти / создать аккаунт</button>
+              <button class="text-btn warn" type="button" id="logoutButton" hidden>Выйти</button>
+            </div>
           </div>
         </div>
         <div class="panel">
@@ -504,7 +518,7 @@ button, input, textarea { border: 0; background: none; }
 </div>
 
 
-<div class="auth-screen show" id="authScreen" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+<div class="auth-screen" id="authScreen" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="auth-card">
     <div class="auth-brand"><span class="logo">✦</span>boom</div>
     <div id="authBody"></div>
@@ -637,7 +651,34 @@ function authMode(mode) {
     links.append(button);
   }
 
-  if (mode === "register") {
+  if (mode === "welcome") {
+    title.textContent = "Аккаунт Boom";
+    lead.textContent = "Пользуйся Boom без регистрации. Аккаунт нужен только если хочешь переносить чаты и память между устройствами.";
+    const login = document.createElement("button");
+    login.type = "button"; login.className = "auth-choice primary"; login.textContent = "Войти";
+    login.addEventListener("click", function () { authMode("login"); });
+    const register = document.createElement("button");
+    register.type = "button"; register.className = "auth-choice"; register.textContent = "Зарегистрировать аккаунт";
+    register.addEventListener("click", function () { authMode("register"); });
+    const guest = document.createElement("button");
+    guest.type = "button"; guest.className = "auth-choice subtle"; guest.textContent = "Продолжить без аккаунта";
+    guest.addEventListener("click", function () { $("authScreen").classList.remove("show"); });
+    body.append(title, lead, login, register, guest);
+    return;
+  } else if (mode === "account") {
+    title.textContent = "Твой аккаунт";
+    lead.textContent = "Аккаунт подключён. Твои чаты, память и настройки синхронизируются.";
+    const name = document.createElement("p");
+    name.textContent = authUser ? "@" + authUser.username + " · " + authUser.email : "";
+    const logout = document.createElement("button");
+    logout.type = "button"; logout.className = "auth-choice primary"; logout.textContent = "Выйти из аккаунта";
+    logout.addEventListener("click", logoutAccount);
+    const close = document.createElement("button");
+    close.type = "button"; close.className = "auth-choice subtle"; close.textContent = "Закрыть";
+    close.addEventListener("click", function () { $("authScreen").classList.remove("show"); });
+    body.append(title, lead, name, logout, close);
+    return;
+  } else if (mode === "register") {
     title.textContent = "Создать аккаунт";
     lead.textContent = "Придумай логин и пароль, а почту укажи для подтверждения и восстановления доступа.";
     addField("username", "Логин", "text", "username");
@@ -768,10 +809,30 @@ async function syncCloudData() {
   cloudSyncReady = true;
   queueCloudSync();
 }
+function updateAccountUI() {
+  const loggedIn = !!authUser && !!authToken;
+  $("accountUsername").textContent = loggedIn ? "@" + authUser.username : "Гость";
+  $("accountEmail").textContent = loggedIn ? authUser.email : "Данные хранятся только в этом браузере.";
+  $("logoutButton").hidden = !loggedIn;
+  $("settingsAccountButton").hidden = loggedIn;
+  $("openAccount").innerHTML = loggedIn
+    ? '<span class="wing">✦</span><span>@' + authUser.username.replace(/[&<>"']/g, "") + '</span>'
+    : '<span class="wing">✦</span><span>Аккаунт</span>';
+}
+function startGuestApp() {
+  cloudSyncReady = false;
+  $("authScreen").classList.remove("show");
+  updateAccountUI();
+  startFreshChatOnLaunch();
+  paintIdentity();
+  if (!profile) openOnboard(true);
+  else fillSettings();
+  renderChatHistory();
+  renderThread();
+}
 function startAuthenticatedApp() {
   $("authScreen").classList.remove("show");
-  $("accountUsername").textContent = authUser ? "@" + authUser.username : "Аккаунт";
-  $("accountEmail").textContent = authUser ? authUser.email : "";
+  updateAccountUI();
   startFreshChatOnLaunch();
   paintIdentity();
   if (!profile) openOnboard(true);
@@ -815,8 +876,7 @@ async function initAuth() {
       localStorage.removeItem(AUTH_KEY);
     }
   }
-  $("authScreen").classList.add("show");
-  authMode("login");
+  startGuestApp();
 }
 
 function loadProfile() {
@@ -1429,12 +1489,21 @@ $("saveSettings").addEventListener("click", function () {
   setTimeout(function () { $("saveSettings").textContent = "Сохранить"; }, 1400);
 });
 $("redoOnboard").addEventListener("click", function () { openOnboard(true); });
-$("logoutButton").addEventListener("click", async function () {
+async function logoutAccount() {
   try { await authRequest("logout", {}); } catch (error) {}
-  authToken = ""; authUser = null;
+  authToken = ""; authUser = null; cloudSyncReady = false;
   localStorage.removeItem(AUTH_KEY);
+  updateAccountUI();
+  $("authScreen").classList.remove("show");
+}
+$("logoutButton").addEventListener("click", logoutAccount);
+$("settingsAccountButton").addEventListener("click", function () {
   $("authScreen").classList.add("show");
-  authMode("login");
+  authMode("welcome");
+});
+$("openAccount").addEventListener("click", function () {
+  $("authScreen").classList.add("show");
+  authMode(authUser ? "account" : "welcome");
 });
 $("clearChat").addEventListener("click", function () {
   if (!clearArmed) {
