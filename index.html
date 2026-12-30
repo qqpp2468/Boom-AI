@@ -853,7 +853,7 @@ async function askModel(history, userText, image) {
           reject(new Error(data.error || "Не получилось ответить."));
           return;
         }
-        resolve(String(data.answer).trim());
+        resolve({ answer: String(data.answer).trim(), memories: Array.isArray(data.memories) ? data.memories : [] });
       };
       request.onerror = function () {
         reject(new Error("Не удалось подключиться к серверу. Проверь интернет или попробуй другой браузер."));
@@ -895,7 +895,13 @@ async function submit(text, image) {
   renderThread();
   paintIdentity();
   try {
-    const answer = await askModel(history, prompt, hasImage ? image : null);
+    const result = await askModel(history, prompt, hasImage ? image : null);
+    const answer = typeof result === "string" ? result : result.answer;
+    if (result && Array.isArray(result.memories)) {
+      result.memories.slice(0, 3).forEach(function (fact) {
+        if (typeof fact === "string" && fact.trim()) addMemory(fact);
+      });
+    }
     thread.push({ role: "assistant", content: answer });
     saveThread();
   } catch (error) {
