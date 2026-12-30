@@ -399,6 +399,128 @@ button, input, textarea { border: 0; background: none; }
 .auth-choice.subtle { background:transparent; border:0; color:var(--muted); font-weight:600; }
 @media (max-width:480px) { .auth-card { padding:23px 18px 19px; border-radius:24px; } }
 
+
+/* BOOM PREMIUM DARK REDESIGN — visual layer only; app logic remains unchanged */
+:root {
+  color-scheme: dark;
+  --bg0:#090a0f; --bg1:#10121a; --ink:#f4f4f7;
+  --muted:#a2a4b3; --faint:#777b8d; --accent:#b9a6ff;
+  --glass:rgba(22,24,34,.72); --glass-strong:rgba(25,27,38,.88);
+  --line:rgba(255,255,255,.09); --line-soft:rgba(255,255,255,.075);
+  --shadow:0 22px 65px rgba(0,0,0,.34); --sheen:rgba(255,255,255,.055);
+  --user:rgba(153,128,255,.16); --bubble:rgba(26,29,41,.92);
+  --sidebar:rgba(15,17,25,.94); --field:rgba(255,255,255,.045);
+  --sheet:rgba(17,19,28,.99); --orb-a:rgba(83,63,145,.18);
+  --orb-b:rgba(49,75,125,.13); --orb-c:rgba(105,65,112,.10);
+  --danger:#ff7189; --ok:#b9a6ff;
+}
+body {
+  background:
+    radial-gradient(800px 500px at 12% -12%,rgba(105,83,180,.16),transparent 62%),
+    radial-gradient(760px 500px at 105% 8%,rgba(63,91,145,.12),transparent 60%),
+    linear-gradient(145deg,#0b0c12 0%,#10121b 52%,#090a0f 100%);
+  letter-spacing:-.012em;
+}
+.float { opacity:.28; filter:blur(58px); }
+.sidebar {
+  background:rgba(14,16,24,.92); border:1px solid rgba(255,255,255,.075);
+  border-radius:25px; box-shadow:0 24px 70px rgba(0,0,0,.28);
+  backdrop-filter:blur(28px); -webkit-backdrop-filter:blur(28px);
+}
+.brand { font-size:24px; letter-spacing:-.07em; padding-bottom:34px; }
+.logo,.auth-brand .logo {
+  background:linear-gradient(145deg,#d2c4ff,#8065e9 72%,#5d4ac2);
+  box-shadow:0 8px 26px rgba(128,101,233,.28),inset 0 1px 0 rgba(255,255,255,.38);
+}
+.nav button { border:1px solid transparent; border-radius:14px; padding:12px 13px; }
+.nav button.active { background:linear-gradient(100deg,rgba(161,137,255,.17),rgba(161,137,255,.055)); border-color:rgba(185,166,255,.13); box-shadow:none; }
+.nav button:hover { background:rgba(255,255,255,.055); box-shadow:none; }
+.avatar { background:linear-gradient(145deg,#d2c4ff,#755bd8); box-shadow:0 5px 18px rgba(128,101,233,.22); }
+.main { padding-top:22px; }
+.topbar { margin-bottom:20px; }
+.top-note { color:#85899a; font-size:12px; letter-spacing:.045em; }
+.account-shortcut,.glass-btn {
+  background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.09);
+  box-shadow:none; border-radius:14px;
+}
+.account-shortcut:hover,.glass-btn:hover { background:rgba(255,255,255,.08); }
+.hero {
+  min-height:250px; padding:42px 44px; border-radius:28px;
+  background:linear-gradient(115deg,rgba(30,31,45,.96),rgba(21,23,34,.92));
+  border:1px solid rgba(255,255,255,.09); box-shadow:0 25px 70px rgba(0,0,0,.22);
+  backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+}
+.eyebrow { color:#b9a6ff; letter-spacing:.19em; }
+.hero h1 { font-weight:650; letter-spacing:-.065em; }
+.hero p { color:#a3a5b4; }
+.section { margin-top:30px; }
+.section-head h2 { font-size:19px; font-weight:650; }
+.quick,.reco,.continue,.panel {
+  background:linear-gradient(145deg,rgba(28,30,43,.94),rgba(20,22,32,.96));
+  border:1px solid rgba(255,255,255,.075); box-shadow:0 12px 34px rgba(0,0,0,.16);
+}
+.quick,.reco { border-radius:20px; }
+.quick { min-height:132px; padding:18px; }
+.quick-ico { background:rgba(169,146,255,.13); color:#c1b2ff; border:1px solid rgba(185,166,255,.12); }
+.quick:hover,.reco:hover { transform:translateY(-3px); border-color:rgba(185,166,255,.22); box-shadow:0 18px 38px rgba(0,0,0,.25); }
+.reco { padding:21px; }
+.reco .tag { color:#b9a6ff; }
+.continue { border-radius:17px; }
+.chat-tool-btn,.chat-drawer-actions button,.chat-row-delete {
+  background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.085); border-radius:12px;
+}
+.chat-drawer { background:rgba(14,16,24,.98); border-color:rgba(255,255,255,.08); }
+.chat-row.active { background:rgba(153,128,255,.12); border-color:rgba(185,166,255,.15); }
+.messages { gap:14px; padding:12px 4px 18px; }
+.empty-chat { color:#999cab; }
+.empty-chat strong { font-size:25px; font-weight:650; }
+.msg { border-radius:19px; padding:13px 16px; border-color:rgba(255,255,255,.07); }
+.msg.user { background:rgba(137,111,235,.19); border-color:rgba(185,166,255,.12); border-bottom-right-radius:7px; }
+.msg.bot { background:rgba(27,30,42,.92); border-bottom-left-radius:7px; }
+.composer {
+  border-radius:20px; padding:9px 9px 9px 17px;
+  background:rgba(24,26,38,.96); border:1px solid rgba(255,255,255,.10);
+  box-shadow:0 18px 45px rgba(0,0,0,.24);
+}
+.composer:focus-within { border-color:rgba(185,166,255,.36); box-shadow:0 0 0 3px rgba(153,128,255,.07),0 18px 45px rgba(0,0,0,.24); }
+.composer textarea::placeholder { color:#777b8d; }
+.attach { background:rgba(169,146,255,.12); color:#c5b7ff; }
+.send,.primary,.auth-submit {
+  background:linear-gradient(145deg,#b9a6ff,#8064e8 75%,#6b54cc);
+  box-shadow:0 7px 20px rgba(128,100,232,.25);
+}
+.send:hover,.primary:hover,.auth-submit:hover { filter:brightness(1.08); transform:translateY(-1px); }
+.panel { border-radius:20px; }
+.field,.choice,.memory-add textarea {
+  background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.09);
+}
+.field:focus,.memory-add textarea:focus { border-color:rgba(185,166,255,.42); outline:none; }
+.choice.selected { background:rgba(153,128,255,.13); box-shadow:inset 0 0 0 1px rgba(185,166,255,.55); }
+.text-btn { background:rgba(255,255,255,.045); border-color:rgba(255,255,255,.08); }
+.mascot {
+  background:radial-gradient(circle at 32% 26%,#fff 0 6%,transparent 16%),radial-gradient(circle at 62% 72%,#5642b5 0%,#9b83f5 48%,#d9d0ff 88%);
+  box-shadow:inset -12px -16px 24px rgba(45,31,111,.35),inset 7px 8px 16px rgba(255,255,255,.38),0 18px 42px rgba(100,77,190,.25);
+}
+.onboard-card,.auth-card {
+  background:rgba(19,21,31,.98); border:1px solid rgba(255,255,255,.10);
+  box-shadow:0 28px 90px rgba(0,0,0,.48); backdrop-filter:blur(24px);
+}
+.auth-screen { background:rgba(4,5,9,.78); }
+.auth-choice { background:rgba(255,255,255,.045); border-color:rgba(255,255,255,.08); }
+.auth-choice.primary { background:linear-gradient(145deg,#b9a6ff,#8064e8); }
+button { transition:transform .18s ease,background .18s ease,border-color .18s ease,filter .18s ease; }
+@media (max-width:760px) {
+  .sidebar { background:rgba(15,17,25,.96); border:1px solid rgba(255,255,255,.09); box-shadow:0 12px 36px rgba(0,0,0,.38); }
+  .nav button.active { background:rgba(153,128,255,.17); }
+  .main { padding-top:14px; }
+  .hero { padding:26px 20px; border-radius:23px; min-height:0; }
+  .hero h1 { font-size:34px; }
+  .quick-grid { gap:10px; }
+  .quick { min-height:120px; padding:15px; }
+  .reco { min-height:132px; }
+  .composer { border-radius:19px; }
+}
+
 </style>
 </head>
 <body>
