@@ -1051,6 +1051,26 @@ $("clearChat").addEventListener("click", function () {
   paintIdentity();
 });
 
+// Start a clean chat on every fresh app/page launch while keeping previous chats in history.
+function startFreshChatOnLaunch() {
+  const current = chats.find(function (chat) { return chat.id === activeChatId; });
+  if (current && current.messages.length === 0) {
+    thread = current.messages.slice();
+    return;
+  }
+  const chat = {
+    id: "chat-" + Date.now() + "-" + Math.random().toString(36).slice(2,7),
+    title: "Новый чат",
+    messages: [],
+    updatedAt: Date.now()
+  };
+  chats.unshift(chat);
+  activeChatId = chat.id;
+  thread = [];
+  saveChats();
+}
+
+startFreshChatOnLaunch();
 bootHome();
 paintIdentity();
 if (!profile) openOnboard(true);
