@@ -677,10 +677,38 @@ function authMode(mode) {
     const logout = document.createElement("button");
     logout.type = "button"; logout.className = "auth-choice primary"; logout.textContent = "Выйти из аккаунта";
     logout.addEventListener("click", logoutAccount);
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.className = "auth-choice subtle"; remove.textContent = "Удалить аккаунт и все данные";
+    remove.addEventListener("click", async function () {
+      if (!window.confirm("Удалить аккаунт Boom, все облачные чаты, память и данные? Это действие нельзя отменить.")) return;
+      const password = window.prompt("Для подтверждения введи пароль от аккаунта:");
+      if (password === null) return;
+      if (!password) { window.alert("Пароль не введён. Аккаунт не удалён."); return; }
+      remove.disabled = true;
+      remove.textContent = "Удаляем…";
+      try {
+        const result = await authRequest("delete-account", { password: password });
+        authToken = ""; authUser = null; cloudSyncReady = false;
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        localStorage.removeItem(AUTH_KEY);
+        localStorage.removeItem(PROFILE_KEY);
+        localStorage.removeItem(THREAD_KEY);
+        localStorage.removeItem(THREADS_KEY);
+        localStorage.removeItem(MEMORY_KEY);
+        profile = null; chats = []; activeChatId = ""; thread = []; memories = [];
+        $("authScreen").classList.remove("show");
+        startGuestApp();
+        window.alert(result.message || "Аккаунт и данные удалены.");
+      } catch (error) {
+        window.alert(error.message || "Не удалось удалить аккаунт. Попробуй ещё раз.");
+        remove.disabled = false;
+        remove.textContent = "Удалить аккаунт и все данные";
+      }
+    });
     const close = document.createElement("button");
     close.type = "button"; close.className = "auth-choice subtle"; close.textContent = "Закрыть";
     close.addEventListener("click", function () { $("authScreen").classList.remove("show"); });
-    body.append(title, lead, name, logout, close);
+    body.append(title, lead, name, logout, remove, close);
     return;
   } else if (mode === "register") {
     title.textContent = "Создать аккаунт";
@@ -821,9 +849,14 @@ function updateAccountUI() {
   $("accountEmail").textContent = loggedIn ? authUser.email : "Данные хранятся только в этом браузере.";
   $("logoutButton").hidden = !loggedIn;
   $("settingsAccountButton").hidden = loggedIn;
-  $("openAccount").innerHTML = loggedIn
-    ? '<span class="wing">🪽</span><span>@' + authUser.username.replace(/[&<>"']/g, "") + '</span>'
-    : '<span class="wing">🪽</span><span>Аккаунт</span>';
+  const accountButton = $("openAccount");
+  accountButton.replaceChildren();
+  const wing = document.createElement("span");
+  wing.className = "wing";
+  wing.textContent = "🪽";
+  const accountLabel = document.createElement("span");
+  accountLabel.textContent = loggedIn ? "@" + authUser.username : "Аккаунт";
+  accountButton.append(wing, accountLabel);
 }
 function startGuestApp() {
   cloudSyncReady = false;
